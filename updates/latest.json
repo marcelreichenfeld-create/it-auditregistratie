@@ -1,8 +1,8 @@
 {
- "version": "7.1.0",
+ "version": "7.1.1",
  "url": "index.html",
- "sha256": "7c1fd427ce7c5bdccd8c5cca249455a5b635b9f6e0d04363560188c5ec83dbf9",
- "notes": "Eerste versie met automatische updates",
+ "sha256": "baf90eba9c25033e9effbddab145e3310f56c9fd5573270d4af08045f8043981",
+ "notes": "Versienummer zichtbaar onderin de zijbalk en op het inlogscherm.",
  "minShell": "7.1.0",
- "date": "2026-12-08T10:28:51.519Z"
+ "date": "2026-12-08T10:47:21.274Z"
 }

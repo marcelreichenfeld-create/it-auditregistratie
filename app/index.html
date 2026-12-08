@@ -396,7 +396,7 @@ tr.click{cursor:pointer}
   <aside id="side">
     <div class="brand"><span class="logo" id="side-logo"></span><div><b>IT-Auditregistratie</b><small id="side-org"></small></div></div>
     <nav id="nav"></nav>
-    <div class="side-foot"><div class="userchip" id="hdr-user"></div><div id="side-actions"></div></div>
+    <div class="side-foot"><div class="userchip" id="hdr-user"></div><div id="side-actions"></div><div id="app-ver" class="xs" style="opacity:.55;padding:.3rem .6rem 0"></div></div>
   </aside>
   <div class="mainwrap">
     <header class="topbar">
@@ -7453,6 +7453,11 @@ document.head.insertAdjacentHTML('beforeend', `<style id="xref-css">
 .xrefb[open]>summary{border-bottom:1px solid var(--ln2)}.xrefb>div{padding:0 .65rem}.xrs{margin:.5rem 0}.xrh{font-weight:700;font-size:.78rem;margin-bottom:.25rem;color:var(--p)}
 .xri{border-left:2px solid var(--ln2);padding:.25rem .55rem;margin:.25rem 0}.xrtc{display:flex;gap:.4rem;align-items:flex-start;margin:.2rem 0}.xrtc .btn{flex:none;padding:.1rem .4rem;font-size:.7rem}
 </style>`);
+
+/* v7.1.1 — actieve versie onderin de zijbalk en op het inlogscherm (Windows-app) */
+if (window.fwdNative?.info) window.fwdNative.info().then(i => { const t = 'Versie ' + i.version + (i.version !== i.shell ? ' (bijgewerkt)' : '');
+  const el = document.getElementById('app-ver'); if (el) el.textContent = t;
+  document.querySelector('.login-card')?.insertAdjacentHTML('beforeend', `<p class="xs mu" style="margin-top:.4rem;text-align:right">${t}</p>`); }).catch(() => {});
 </script>
 </body>
 </html>
