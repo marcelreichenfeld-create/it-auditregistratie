@@ -1,8 +1,8 @@
 {
- "version": "7.1.1",
+ "version": "7.2.0",
  "url": "index.html",
- "sha256": "baf90eba9c25033e9effbddab145e3310f56c9fd5573270d4af08045f8043981",
- "notes": "Versienummer zichtbaar onderin de zijbalk en op het inlogscherm.",
+ "sha256": "34a8b09e6445b2e7f0ca050857bef9cda4228abad05b7fa7194a3d23e809eb59",
+ "notes": "Week 2.3: rapport exporteren naar Word en een voortgangskaart richting het eindassessment (Overzicht).",
  "minShell": "7.1.0",
- "date": "2026-12-08T10:47:21.274Z"
+ "date": "2026-12-08T11:01:41.405Z"
 }

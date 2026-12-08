@@ -7458,6 +7458,108 @@ document.head.insertAdjacentHTML('beforeend', `<style id="xref-css">
 if (window.fwdNative?.info) window.fwdNative.info().then(i => { const t = 'Versie ' + i.version + (i.version !== i.shell ? ' (bijgewerkt)' : '');
   const el = document.getElementById('app-ver'); if (el) el.textContent = t;
   document.querySelector('.login-card')?.insertAdjacentHTML('beforeend', `<p class="xs mu" style="margin-top:.4rem;text-align:right">${t}</p>`); }).catch(() => {});
+
+/* =====================================================================
+   DEEL 35 — v7.2 WEEK 2.3: RAPPORT NAAR WORD, VOORTGANG RICHTING HET EINDASSESSMENT
+   Week 2.3 «Van auditonderzoek naar auditrapportage»: een werkende PDF- of Word-export op basis van actuele dossiergegevens,
+   een vastgelegd sluitingsgesprek, en zicht op de voortgang (20 controlontwerpen, 12 → 20 onderzochte controls,
+   ≥ 3 onderzoeksmethoden, ≥ 5 onderbouwde bevindingen, een tweede organisatie). CISA 28e §1.9; ISO 19011 §6.4.10 en §6.5.
+   ===================================================================== */
+/* ---------- 1. Word-export (.doc, MHTML met afbeeldingen) van precies wat in het rapportvoorbeeld staat ---------- */
+async function svgToPng(svg) {
+  const r = svg.getBoundingClientRect(), w = Math.max(1, Math.round(r.width || +svg.getAttribute('width') || 600)), h = Math.max(1, Math.round(r.height || +svg.getAttribute('height') || 300));
+  const c = svg.cloneNode(true); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', w); c.setAttribute('height', h);
+  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+  const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+  const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.scale(2, 2); x.drawImage(img, 0, 0, w, h);
+  return {w, h, data:cv.toDataURL('image/png').split(',')[1]};
+}
+const WORD_CSS = `body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt;color:#101828;line-height:1.35}
+h1{font-size:20pt;color:#1d3a8a;margin:0 0 6pt}h2{font-size:15pt;color:#1d3a8a;border-bottom:1px solid #c7d2fe;padding-bottom:2pt;margin:16pt 0 6pt}h3{font-size:12.5pt;color:#1d3a8a;margin:12pt 0 4pt}h4{font-size:11pt;margin:10pt 0 3pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 8pt}th{background:#eef2ff;text-align:left;font-weight:bold}td,th{border:1px solid #cbd5e1;padding:3pt 5pt;vertical-align:top;font-size:9.5pt}
+.pill{border:1px solid #cbd5e1;padding:0 3pt;font-size:8.5pt}.mu,.xs.mu{color:#667085}.xs{font-size:8.5pt}.sm{font-size:9.5pt}.note,.hint{background:#f8fafc;border-left:3px solid #94a3b8;padding:4pt 6pt;margin:4pt 0}
+p{margin:0 0 5pt}ul,ol{margin:0 0 6pt 18pt}.rpt-cover,.cover{page-break-after:always}`;
+ACT['rpt-word'] = async () => {
+  const a = typeof rptAudit === 'function' ? rptAudit() : null, doc = $('#rpt-doc'); if (!a || !doc) return toast('Open eerst een rapport op het scherm Rapportage & afdrukken.', 1);
+  if (S.rptDirty && can()) ACT['rpt-save']();
+  toast('Word-document wordt gemaakt…');
+  /* CSS-grid (o.a. risicomatrix, kerncijfers) kent Word niet: markeer en zet om naar een tabel */
+  const wmark = [];
+  $$('*', doc).forEach(el => { const cs = getComputedStyle(el); if (cs.display === 'grid' || cs.display === 'inline-grid') { const n = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+    if (n > 1) { el.setAttribute('data-wgrid', n); wmark.push(el); [...el.children].forEach(c => { const bg = getComputedStyle(c).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { c.setAttribute('data-wbg', bg); wmark.push(c); } }); } } });
+  const clone = doc.cloneNode(true), parts = [], svgs = $$('svg', doc), csvgs = $$('svg', clone);
+  wmark.forEach(el => { el.removeAttribute('data-wgrid'); el.removeAttribute('data-wbg'); });
+  for (let i = 0; i < svgs.length; i++) { if (svgs[i].closest('button') || svgs[i].classList.contains('ic')) { csvgs[i].remove(); continue; }
+    try { const p = await svgToPng(svgs[i]), name = `grafiek${parts.length + 1}.png`; parts.push({name, data:p.data, type:'image/png'});
+      const im = document.createElement('img'); im.setAttribute('data-mht', name); im.width = Math.min(p.w, 640); im.height = Math.round(p.h * Math.min(p.w, 640) / p.w); csvgs[i].replaceWith(im); } catch (e) { csvgs[i].remove(); } }
+  const imgs = $$('img', doc), cimgs = $$('img:not([data-mht])', clone);
+  for (let i = 0; i < cimgs.length; i++) { const orig = imgs.find(x => x.src === cimgs[i].src) || cimgs[i];
+    try { const cv = document.createElement('canvas'); cv.width = orig.naturalWidth || 400; cv.height = orig.naturalHeight || 300; cv.getContext('2d').drawImage(orig, 0, 0);
+      const name = `afbeelding${parts.length + 1}.png`; parts.push({name, data:cv.toDataURL('image/png').split(',')[1], type:'image/png'}); cimgs[i].setAttribute('data-mht', name); cimgs[i].setAttribute('src', ''); cimgs[i].style.maxWidth = '600px'; } catch (e) { cimgs[i].remove(); } }
+  $$('button, input, select, textarea, .no-print, [data-act="edit"], .ihelp', clone).forEach(n => n.remove());
+  $$('[data-wgrid]', clone).reverse().forEach(g => { const n = +g.getAttribute('data-wgrid'), kids = [...g.children], t = document.createElement('table'); t.setAttribute('border', '1'); t.setAttribute('cellpadding', '3');
+    for (let i = 0; i < kids.length; i += n) { const tr = t.insertRow(); kids.slice(i, i + n).forEach(k => { const td = tr.insertCell(); if (k.getAttribute('data-wbg')) td.style.background = k.getAttribute('data-wbg'); td.appendChild(k); }); }
+    g.replaceWith(t); });
+  $$('details', clone).forEach(d => { const s = d.querySelector('summary'); if (s) s.outerHTML = `<p><b>${s.innerHTML}</b></p>`; d.outerHTML = d.innerHTML; });
+  const R = rptState(), title = `${company().name || ''} · ${a.id} · ${RPT_PRESETS[R.preset]?.t || 'Auditrapport'}`;
+  const nF = DB.findings.filter(f => f.auditId === a.id).length, nC = DB.controls.filter(c => c.auditId === a.id).length;
+  const foot = `<p class="xs mu" style="margin-top:14pt;border-top:1px solid #cbd5e1;padding-top:4pt">Geëxporteerd uit IT-Auditregistratie op ${esc(fmtTs(new Date()))} door ${esc(S.user)} · ${esc(R.classif || '')} · ${esc(R.status || '')} v${esc(R.version || '')} · bron: auditdossier ${esc(a.id)} (${nC} controls, ${nF} bevindingen in het dossier op het moment van exporteren).</p>`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page WordSection1{size:595.3pt 841.9pt;margin:56pt 56pt 56pt 56pt}div.WordSection1{page:WordSection1}${WORD_CSS}</style></head><body><div class="WordSection1">${clone.innerHTML.replace(/ src=""/g, '').replace(/data-mht="/g, 'src="')}${foot}</div></body></html>`;
+  const B = '----=_NextPart_fwd_' + Date.now().toString(36), b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/.{76}/g, '$&\r\n');
+  let mht = `MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n--${B}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/rapport.htm\r\n\r\n${b64u(html)}\r\n`;
+  parts.forEach(p => { mht += `--${B}\r\nContent-Type: ${p.type}\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/${p.name}\r\n\r\n${p.data.replace(/.{76}/g, '$&\r\n')}\r\n`; });
+  mht += `--${B}--\r\n`;
+  const fn = `${(company().name || 'audit').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_')}_${a.id}_rapport_${new Date().toISOString().slice(0, 10)}.doc`;
+  const url = URL.createObjectURL(new Blob([mht], {type:'application/msword'})), el = Object.assign(document.createElement('a'), {href:url, download:fn});
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  log('geëxporteerd (Word)', 'audit', a.id); persist(); toast(`Rapport geëxporteerd naar Word (${fn}). Open het in Word en sla het eventueel op als .docx of PDF.`);
+};
+{ const v0 = VIEWS.report; VIEWS.report = (...x) => v0(...x).replace(`<div class="row">${btn('rpt-print', '🖨️ Afdrukken / PDF', {}, 'pr')}</div>`,
+  `<div class="row">${btn('rpt-word', '📄 Exporteer naar Word', {}, '')}${btn('rpt-print', '🖨️ Afdrukken / PDF', {}, 'pr')}</div>`)
+  .replace('Kies wat je wilt afdrukken, bekijk het voorbeeld en druk af of bewaar als PDF.', 'Kies wat je wilt afdrukken, bekijk het voorbeeld en druk af, bewaar als PDF (kies de printer «Microsoft Print to PDF») of exporteer naar Word.'); }
+
+/* ---------- 2. Voortgang richting het eindassessment (rubric) ---------- */
+const RUBRIC = {designs:[20, 20], examined:[12, 20], methods:[3, 3], findings:[5, 5]};
+function rubricStats(cid = S.company) {
+  const aIds = new Set(DB.audits.filter(a => a.companyId === cid).map(a => a.id)), cs = DB.controls.filter(c => aIds.has(c.auditId));
+  const prim = c => (c.annex || []).find(n => NORM[n]?.type === 'AC');
+  const designs = new Set(cs.map(prim).filter(Boolean));
+  const exCtl = cs.filter(c => FINAL.includes(c.oordeel)), examined = new Set(exCtl.map(prim).filter(Boolean));
+  const methods = new Set(exCtl.flatMap(c => c.methods || []));
+  const fs = DB.findings.filter(f => aIds.has(f.auditId)), full = f => ['crit', 'situation', 'rec'].every(k => String(f[k] || '').trim()) && (f.evUsed || []).length && (String(f.effRisk || f.effFact || '').trim());
+  const sound = fs.filter(full);
+  const others = DB.companies.filter(c => c.id !== cid && c.id !== 'ing' && DB.controls.some(x => DB.audits.some(a => a.id === x.auditId && a.companyId === c.id)));
+  const as = DB.audits.filter(a => aIds.has(a.id)), exit = as.some(a => a.concl?.exitDate && (a.concl.exitWho || a.concl.exitResult || a.concl.exitFacts));
+  const withResp = fs.filter(f => String(f.mgmtResp || '').trim() || f.mgmtAgree);
+  return {cs, designs, examined, methods, fs, sound, others, exit, withResp, notExamined:cs.filter(c => prim(c) && !FINAL.includes(c.oordeel)), incomplete:fs.filter(f => !full(f))};
+}
+function rubricCard() {
+  const s = rubricStats(); if (!s.cs.length && !s.fs.length) return '';
+  const bar = (n, [mid, end], lbl, sub) => { const pct = Math.min(100, Math.round(n / end * 100)), cls = n >= end ? 'ok' : n >= mid ? 'wa' : 'er';
+    return `<div class="rbr"><div class="row between"><span class="sm"><b>${lbl}</b> <span class="xs mu">${sub}</span></span><span class="pill ${cls}">${n} / ${end}</span></div><div class="rbb"><i style="width:${pct}%" class="${cls}"></i>${mid !== end ? `<s style="left:${Math.round(mid / end * 100)}%" title="Doel week 2.3: ${mid}"></s>` : ''}</div></div>`; };
+  const todo = [];
+  if (s.designs.size < 20) todo.push(`Nog ${20 - s.designs.size} unieke Annex A-controlontwerp(en) toevoegen.`);
+  if (s.examined.size < 20) todo.push(`${s.notExamined.length} control(s) nog zonder eindoordeel: ${s.notExamined.slice(0, 8).map(c => c.id).join(', ')}${s.notExamined.length > 8 ? ' …' : ''}.`);
+  if (s.methods.size < 3) todo.push(`Pas minstens 3 onderzoeksmethoden toe bij onderzochte controls (nu: ${[...s.methods].join(', ') || 'geen'}).`);
+  if (s.sound.length < 5) todo.push(`${5 - s.sound.length} onderbouwde bevinding(en) erbij nodig; onvolledig: ${s.incomplete.map(f => f.id).join(', ') || '–'} (criterium, situatie, gevolg, aanbeveling en bewijs).`);
+  if (!s.others.length) todo.push('Leg een eigen dossier aan voor een tweede organisatie (het ING-voorbeelddossier telt niet mee).');
+  if (!s.exit) todo.push('Leg het sluitingsgesprek vast (Eindoordeel › slotbespreking: datum, deelnemers, uitkomst, meningsverschillen).');
+  if (s.fs.length && s.withResp.length < s.fs.length) todo.push(`${s.fs.length - s.withResp.length} bevinding(en) zonder managementreactie (bevinding › reactie management en wederhoor).`);
+  return card({t:'Voortgang richting het eindassessment', i:'🎯', p:'week 2.3 → assessment', right:btn('tab', 'Naar het rapport', {tab:'report'}, 'sm'),
+    body:`<div class="rbg">${bar(s.designs.size, RUBRIC.designs, 'Unieke controlontwerpen', 'Annex A, primaire maatregel')}${bar(s.examined.size, RUBRIC.examined, 'Onderzochte controls', 'met eindoordeel · week 2.3: 12')}${bar(s.methods.size, RUBRIC.methods, 'Onderzoeksmethoden', [...s.methods].join(', ') || 'nog geen')}${bar(s.sound.length, RUBRIC.findings, 'Onderbouwde bevindingen', `${s.fs.length} vastgelegd`)}</div>
+      <div class="row" style="gap:.5rem;margin:.5rem 0">${s.others.length ? `<span class="pill ok">Tweede organisatie: ${esc(s.others.map(c => c.name).join(', '))}</span>` : '<span class="pill er">Nog geen tweede organisatie</span>'}${s.exit ? '<span class="pill ok">Sluitingsgesprek vastgelegd</span>' : '<span class="pill wa">Sluitingsgesprek nog niet vastgelegd</span>'}<span class="pill ${s.fs.length && s.withResp.length === s.fs.length ? 'ok' : 'wa'}">Managementreacties ${s.withResp.length}/${s.fs.length}</span></div>
+      ${todo.length ? `<div class="sm"><b>Resterende verbeterpunten</b><ul style="margin:.3rem 0 0 1.1rem">${todo.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '<p class="sm"><b>Alle rubriconderdelen die de app kan meten, zijn gehaald.</b> Laat het rapport nog door een medestudent beoordelen.</p>'}
+      <p class="xs mu" style="margin-top:.4rem">Telt alleen de audits van deze organisatie. «Onderzocht» = control met een eindoordeel; «onderbouwd» = bevinding met criterium, situatie, gevolg, aanbeveling en gebruikt bewijs (ISO 19011 §6.4.8; CISA 28e §1.9).</p>`,
+    src:['Eigen telling door de app op basis van het dossier.', 'Forward week 2.3 (voortgang en eindrubric)|ISO 19011:2018 §6.4.8|CISA 28e §1.9', 'Zo zie je in één oogopslag wat er nog nodig is voor het eindassessment.']});
+}
+{ const w0 = VIEWS.welcome; VIEWS.welcome = (...x) => { const h = w0(...x), c = rubricCard(); if (!c) return h; const ph = h.indexOf('class="pagehead"'); 
+  if (ph >= 0) { const end = h.indexOf('</div></div>', ph); if (end > 0) return h.slice(0, end + 12) + c + h.slice(end + 12); } return c + h; }; }
+document.head.insertAdjacentHTML('beforeend', `<style id="rubric-css">
+.rbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem 1.2rem}.rbb{position:relative;height:8px;border-radius:4px;background:var(--ln2);margin-top:.3rem;overflow:visible}
+.rbb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--p)}.rbb i.ok{background:#12b76a}.rbb i.wa{background:#f79009}.rbb i.er{background:#f04438}
+.rbb s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx);opacity:.45}
+</style>`);
 </script>
 </body>
 </html>

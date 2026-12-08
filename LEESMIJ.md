@@ -23,6 +23,10 @@ Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze reposit
 
 Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
 
+## Nieuw in 7.2 (week 2.3)
+- Rapportage › **Exporteer naar Word**: het rapport zoals in het voorbeeld, met grafieken, als Word-document (.doc). PDF via Afdrukken › printer «Microsoft Print to PDF».
+- Overzicht › kaart **Voortgang richting het eindassessment**: unieke controlontwerpen (20), onderzochte controls (12 → 20), onderzoeksmethoden (≥ 3), onderbouwde bevindingen (≥ 5), tweede organisatie, sluitingsgesprek en managementreacties, met een lijst resterende verbeterpunten.
+
 ## Nieuw in 7.1
 - Automatische updates via GitHub (zie hierboven).
 
