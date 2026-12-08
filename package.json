@@ -1,0 +1,58 @@
+{
+  "name": "it-auditregistratie",
+  "version": "7.1.0",
+  "description": "IT-auditregistratie: van risico tot onderbouwde bevinding",
+  "main": "app/main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Forward BV",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "IT-Auditregistratie",
+  "build": {
+    "appId": "nl.forward.itauditregistratie",
+    "productName": "IT-Auditregistratie",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "IT-Auditregistratie",
+      "artifactName": "IT-Auditregistratie-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "IT-Auditregistratie-Portable-${version}.${ext}"
+    }
+  },
+  "fwdUpdateUrl": "https://raw.githubusercontent.com/marcelreichenfeld-create/it-auditregistratie/main/updates/latest.json",
+  "repository": "https://github.com/marcelreichenfeld-create/it-auditregistratie"
+}

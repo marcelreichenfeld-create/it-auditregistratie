@@ -1,0 +1,36 @@
+# IT-Auditregistratie – Windows-app
+
+## Installeren
+1. Start `IT-Auditregistratie-Setup-7.1.0.exe`. Er zijn geen beheerdersrechten nodig.
+2. Windows SmartScreen meldt mogelijk "Onbekende uitgever" (de app is niet digitaal ondertekend): klik op **Meer info → Toch uitvoeren**.
+3. De app verschijnt in het Startmenu en op het bureaublad.
+
+## Waar staan mijn gegevens?
+- `%APPDATA%\IT-Auditregistratie\data\dossier.json` – het hele dossier
+- `...\data\bijlagen\` – bewijsbestanden (screenshots, documenten)
+- `...\data\backups\` – automatische back-ups: bij elke start en maximaal elke 10 minuten tijdens het werken (laatste 50 + één per dag, 90 dagen)
+- Menu **Bestand**: Back-up nu maken (Ctrl+Shift+B), Back-up terugzetten…, Datamap openen, Afdrukken.
+- Verwijderen van de app laat de gegevens staan.
+
+## Overstappen vanuit de HTML-versie (v6.33)
+Open de oude HTML-versie in de browser, ga naar **Versies & herstel** en klik op **Download dossier (JSON)**. Lees dat bestand in de Windows-app in met **Dossier inladen** op hetzelfde scherm.
+
+## Updates
+Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze repository (`updates/latest.json`) of er een nieuwere versie is. Zo ja, dan haalt hij alleen het app-deel op (ca. 1,5 MB), controleert de SHA-256-vingerafdruk, maakt eerst een back-up van het dossier en vraagt of hij mag herladen. Je gegevens blijven staan.
+- Help › Over: toont de actieve versie.
+- Help › Terug naar ingebouwde versie…: schakelt een update uit.
+- Bestand › Controleren op updates / Update installeren… (handmatig met een `.fwdupdate`-bestand, bijvoorbeeld zonder internet).
+
+Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
+
+## Nieuw in 7.1
+- Automatische updates via GitHub (zie hierboven).
+
+## Nieuw in 7.0
+- Echte Windows-app (Electron): opslag in bestanden in plaats van de browser, automatische back-ups, terugzetten via het menu, één venster tegelijk (geen dubbele bewerkingen).
+- Tabblad **7E. Kruisverwijzingen** (Bronnen, bewijs & normen): per Annex A-maatregel de BIO2-overheidsmaatregelen, Cbw/Cbb-artikelen, NIS2-uitvoeringsverordening (EU) 2024/2690 en de beheersmaatregelen met testcriteria uit het ADR ITGC-kader v1.1.
+- In het controlformulier (stap Plannen › Annex A-maatregel) kun je ADR-testcriteria met één klik toevoegen aan het auditcriterium of de teststappen.
+- Teksten over opslag aangepast ("op deze computer" i.p.v. "in deze browser").
+
+## Bouwen vanuit de broncode
+`npm install`, daarna `npx electron-builder --win --x64 --dir` en `makensis nsis/installer.nsi` (versie in package.json én installer.nsi bijwerken).
