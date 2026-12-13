@@ -23,6 +23,10 @@ Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze reposit
 
 Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
 
+## Nieuw in 7.5
+- Controls & tests: naast elk veld dat verplicht kan worden staat een ⓘ. Klik erop voor wanneer het verplicht is, waarom, en de bron (CISA, NEN-praktijkgids ISO 19011, ISO 27001, lesweken). Rood = nu verplicht.
+- «Benodigd bewijs» blijft verplicht vanaf «Klaar voor uitvoering» (viel eerder weg bij «In uitvoering»).
+
 ## Nieuw in 7.4.1
 - «Control-eigenaar bij de auditee» is pas verplicht vanaf «Plannen afgerond» (de ster verschijnt dan pas). Bij een nieuwe control mag het nog leeg blijven.
 

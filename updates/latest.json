@@ -1,8 +1,8 @@
 {
- "version": "7.4.1",
+ "version": "7.5.0",
  "url": "index.html",
- "sha256": "8c3f844ab768ffabb05ee92652d6b5ffbce2eb7792034834e756f8d0202c2953",
- "notes": "Control-eigenaar is pas verplicht vanaf «Plannen afgerond».",
+ "sha256": "a08a99b93160d0266d97ae17ee404f44671865d24105ea532d9b81b790b77043",
+ "notes": "Controls & tests: ⓘ bij elk verplicht veld met wanneer, waarom en bron; «Benodigd bewijs» blijft verplicht vanaf «Klaar voor uitvoering».",
  "minShell": "7.1.0",
- "date": "2026-12-13T22:37:25.837Z"
+ "date": "2026-12-13T22:50:36.235Z"
 }
