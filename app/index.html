@@ -678,7 +678,7 @@ const F = {
    ['soa','Verklaring van toepasselijkheid (SoA) van de auditee','s',{o:'soa',h:'per maatregel: van toepassing, waarom (niet), hoe ingevoerd — voor de auditor het startpunt (gastcollege Flynth slide 8)'}],
    ['soaHow','Volgens de SoA: waarom (niet) van toepassing en hoe ingevoerd?','a',{span:1}]]},
   {t:'3. Control-kenmerken (bepalen de testaanpak)',id:'s-char',f:[
-   ['cowner','Control-eigenaar bij de auditee','t',{req:1}],['key','Sleutelcontrol (key control)','c'],
+   ['cowner','Control-eigenaar bij de auditee','t'],['key','Sleutelcontrol (key control)','c'],
    ['ctype','Soort control','s',{o:'ctype',req:1,h:'CISA fig. 1.7: preventief, detectief, correctief, afschrikkend of compenserend'}],['cauto','Mate van automatisering','s',{o:'cauto',req:1}],['freq','Frequentie van uitvoering','s',{o:'freq',req:1}],
    ['cmethod','Aard van de maatregel','s',{o:'cmethod',h:'CISA fig. 1.5'}],['clevel','Niveau','s',{o:'clevel',h:'CISA §1.4.2 · §3.4.1'}],
    ['compFor','Welke tekortkoming compenseert deze control, en bereikt hij hetzelfde resultaat?','a',{span:1,h:'CISA 28e §1.4.4 & §2.2.8: een compenserende control moet hetzelfde resultaat bereiken'}],
@@ -974,6 +974,8 @@ const RULES = [
  ...METHOD_SEC.map(([m, sec]) => ['control', d => hasM(d, m), {show:[sec]}]),
  ...METHOD_SEC.map(([m, , req]) => ['control', d => hasM(d, m) && ready(d), {req}]),
  ['control', d => ready(d), {req:['location']}],
+ /* v7.5: control-eigenaar is pas verplicht vanaf «Plannen afgerond» (vaak weet je dat pas na het plannen) */
+ ['control', d => ix(d.status, 'tstatus') >= 1, {req:['cowner']}],
  ['control', remote, {show:['remoteMeans']}], ['control', d => remote(d) && ready(d), {req:['remoteMeans']}],
  ['audit', d => !!(d.scopeOut || '').trim(), {show:['scopeOutWhy'], req:['scopeOutWhy']}],
  ['risk', d => (d.treat || '').startsWith('Verminderen'), {show:['proposedNorms','proposed'], req:['proposedNorms']}],

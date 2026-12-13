@@ -1,8 +1,8 @@
 {
- "version": "7.4.0",
+ "version": "7.4.1",
  "url": "index.html",
- "sha256": "98a8e960d9ce15aa0575e7ab5a1e84a38ec3d2f93b0433447785fa68324d60a6",
- "notes": "Controls & tests: «Data opgevraagd» heet nu «Plannen afgerond», met een stappenbalk die laat zien waar de control staat.",
+ "sha256": "8c3f844ab768ffabb05ee92652d6b5ffbce2eb7792034834e756f8d0202c2953",
+ "notes": "Control-eigenaar is pas verplicht vanaf «Plannen afgerond».",
  "minShell": "7.1.0",
- "date": "2026-12-13T22:31:30.284Z"
+ "date": "2026-12-13T22:37:25.837Z"
 }
