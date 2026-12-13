@@ -132,12 +132,21 @@ function menu() {
 function create() {
   win = new BrowserWindow({ width: 1440, height: 920, minWidth: 900, minHeight: 600, show: false, title: 'IT-Auditregistratie', backgroundColor: '#0b1220',
     icon: path.join(__dirname, 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: true } });
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true } });
   win.webContents.session.setSpellCheckerLanguages(['nl']);
   win.on('page-title-updated', e => e.preventDefault());
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:|^mailto:/.test(url)) { shell.openExternal(url); return { action: 'deny' }; }
     return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true } }; });
+  /* Electron toont bij «beforeunload» geen vraag maar blokkeert het sluiten stilletjes: vraag het zelf */
+  win.webContents.on('will-prevent-unload', e => {
+    const c = dialog.showMessageBoxSync(win, { type: 'warning', buttons: ['Toch sluiten', 'Annuleren'], defaultId: 1, cancelId: 1, title: 'Niet-opgeslagen wijzigingen',
+      message: 'Je hebt wijzigingen die nog niet zijn opgeslagen.', detail: 'Sluit je nu, dan gaan die wijzigingen verloren.' });
+    if (c === 0) e.preventDefault();
+  });
+  win.webContents.on('render-process-gone', (e, d) => { if (d.reason === 'clean-exit') return;
+    const c = dialog.showMessageBoxSync(win, { type: 'error', buttons: ['Opnieuw laden', 'Afsluiten'], defaultId: 0, message: 'De app is onverwacht gestopt.', detail: 'Je opgeslagen gegevens zijn veilig (datamap en back-ups). Reden: ' + d.reason });
+    if (c === 0) win.loadFile(entryFile()); else app.quit(); });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
   win.loadFile(entryFile());
   win.webContents.once('did-finish-load', () => setTimeout(() => checkOnline(false), 4000));
