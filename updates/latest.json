@@ -1,8 +1,8 @@
 {
- "version": "7.3.0",
+ "version": "7.4.0",
  "url": "index.html",
- "sha256": "6b88d171287028db79db13f530effa45d4877a64bf57dbff6702c6c091e801fb",
- "notes": "Vraag bij sluiten met niet-opgeslagen wijzigingen, melding bij onverwachte fouten, strengere beveiliging. Installeer ook de nieuwe installer 7.3.0 voor het volledige effect.",
+ "sha256": "98a8e960d9ce15aa0575e7ab5a1e84a38ec3d2f93b0433447785fa68324d60a6",
+ "notes": "Controls & tests: «Data opgevraagd» heet nu «Plannen afgerond», met een stappenbalk die laat zien waar de control staat.",
  "minShell": "7.1.0",
- "date": "2026-12-13T15:58:20.369Z"
+ "date": "2026-12-13T22:31:30.284Z"
 }

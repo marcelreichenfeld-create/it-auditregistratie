@@ -23,6 +23,9 @@ Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze reposit
 
 Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
 
+## Nieuw in 7.4
+- Eén stappenmodel bij Controls & tests: status «Data opgevraagd» heet nu «Plannen afgerond» (het plan is af; opvragen is het begin van stap 2). Bestaande controls worden automatisch omgezet. In de werkruimte toont een stappenbalk waar de control staat: 1 Plannen › 2a Opvragen › 2b Klaar om te testen › 2c Testen › 4 Review › Afgerond.
+
 ## Nieuw in 7.3
 - Vraag bij sluiten of herladen als er niet-opgeslagen wijzigingen zijn (voorheen sloot het venster stil niet).
 - Melding bij onverwachte fouten; herstelaanbod als de app vastloopt.

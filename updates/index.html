@@ -458,7 +458,7 @@ const VOC = {
  level:[['O','Opzet'],['B','Bestaan / invoering'],['W','Werking']],
  method:['Documentonderzoek','Interview','Walkthrough','Observatie','Inspectie','Heruitvoering','Data-analyse'],
  sampling:['Integraal (100%)','Aselect (statistisch)','Systematisch','Gericht (risicogebaseerd)','N.v.t. – opzettoets (walkthrough van 1 geval)'],
- tstatus:['Niet gestart','Data opgevraagd','Klaar voor uitvoering','In uitvoering','Uitgevoerd','Gereviewd'],
+ tstatus:['Niet gestart','Plannen afgerond','Klaar voor uitvoering','In uitvoering','Uitgevoerd','Gereviewd'],
  oordeel:['Nog geen oordeel','Effectief','Gedeeltelijk effectief','Niet effectief','Niet te beoordelen (informatiebeperking)','Aanvullend toetsen'],
  concl:['Effectief','Gedeeltelijk effectief','Niet effectief','Niet te beoordelen (informatiebeperking)','Niet getoetst (opzet ontoereikend)','Niet getoetst (buiten toetsingsniveau)'],
  ctype:['Preventief','Detectief','Corrigerend'], ctypeOld:['Preventief','Detectief','Correctief','Afschrikkend','Compenserend'],
@@ -1521,7 +1521,7 @@ function migrateV5() {
       level:['O','B','W'].filter((k, i) => [/opzet/i, /invoering|bestaan/i, /werking/i][i].test(c.level || '')), methods:MM.filter(([re]) => re.test(c.method || '')).map(m => m[1]),
       testGoal:c.testGoal, population:c.population, sampleWhy:c.sampleSelection, sampleMethod:/100%|integra/i.test(c.sampleSelection || '') ? VOC.sampling[0] : '', steps:c.steps, recording:c.recording, limitation:c.limitation,
       sources:[], legacySources:[c.normSource, c.methodSource, c.evidenceSource].filter(Boolean).join(' | '),
-      status:/klaar/i.test(c.status) ? 'Klaar voor uitvoering' : /voorbereiding/i.test(c.status) ? 'Data opgevraagd' : 'Niet gestart', oordeel:'Nog geen oordeel'}));
+      status:/klaar/i.test(c.status) ? 'Klaar voor uitvoering' : /voorbereiding/i.test(c.status) ? 'Plannen afgerond' : 'Niet gestart', oordeel:'Nog geen oordeel'}));
   db.migrated = new Date().toISOString();
   return db;
 }
@@ -1599,7 +1599,7 @@ const btn = (act, label, ds = {}, cls = 'sm') => { const l = deEmoji(label), onl
   return `<button class="btn ${cls}${only ? ' icon' : ''}" data-act="${act}"${Object.entries(ds).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}${only && ACT_TITLE[act] ? ` title="${ACT_TITLE[act]}" aria-label="${ACT_TITLE[act]}"` : ''}>${l}</button>`; };
 const crud = (ent, id, view) => (typeof editAllowed === 'function' && !editAllowed({ent, id})) ? `<div class="row" style="gap:3px;flex-wrap:nowrap">${btn('view', '👁️', {ent, id})}<span class="pill gr" title="Je kunt dit bekijken maar niet aanpassen">alleen lezen</span></div>` : `<div class="row" style="gap:3px;flex-wrap:nowrap">${view ? btn('view', '👁️', {ent, id}) : ''}${btn('edit', '✏️', {ent, id}, 'sm w')}${btn('del', '🗑️', {ent, id}, 'sm er w')}</div>`;
 const riskPill = s => typeof rPillS === 'function' ? rPillS(s) : esc(String(s));  /* v6.33: niveau uit de risicomatrix (22_norm) */
-const STATUS_CLS = {'Niet gestart':'gr','Data opgevraagd':'','Klaar voor uitvoering':'pu','In uitvoering':'wa','Uitgevoerd':'ok','Gereviewd':'ok'};
+const STATUS_CLS = {'Niet gestart':'gr','Plannen afgerond':'','Klaar voor uitvoering':'pu','In uitvoering':'wa','Uitgevoerd':'ok','Gereviewd':'ok'};
 const OORD_CLS = {'Nog geen oordeel':'gr','Effectief':'ok','Gedeeltelijk effectief':'wa','Niet effectief':'er','Niet te beoordelen (informatiebeperking)':'pu','Aanvullend toetsen':'wa'};
 const FST_CLS = {'Concept':'gr','Ter bespreking met auditee':'wa','Definitief':'','Opgevolgd':'ok'};
 const pill = (v, map) => `<span class="pill ${map[v] ?? 'gr'}">${esc(v || '–')}</span>`;
@@ -4095,7 +4095,7 @@ const BO1_CTL = [
  SEL('C18', 'A.6.3', '@R6', 'Vermoedelijke phishing (week 2 slide 5) en «geen awareness» bij de beleidstoets (week 2 slide 30).', 'Preventief'),
  SEL('C20', 'A.8.8', '@R6', 'Een patchmanagementprocedure ontbreekt (beleidsinventarisatie week 2 slide 34, aanleiding ransomware).', 'Preventief'),
  {...SEL('C13', 'A.8.13', '@R7', 'Het lesmateriaal (week 2 slide 6) zet een vraagteken bij back-ups in S3; na de ransomware (juni) en de Black Friday-uitval (november) is herstelbaarheid van de webshop- en ordergegevens essentieel.', 'Correctief'),
-  status:'Data opgevraagd', cowner:'Bram Visser (systeembeheerder) – voorstel', cauto:'Geautomatiseerd', freq:'Dagelijks', key:true, normRef:'ISO/IEC 27001:2022 bijlage A, A.8.13 Back-up van informatie; ISO/IEC 27002:2022 8.13',
+  status:'Plannen afgerond', cowner:'Bram Visser (systeembeheerder) – voorstel', cauto:'Geautomatiseerd', freq:'Dagelijks', key:true, normRef:'ISO/IEC 27001:2022 bijlage A, A.8.13 Back-up van informatie; ISO/IEC 27002:2022 8.13',
   ctlDesc:'Van de productiegegevens van de webshop (AWS RDS) wordt automatisch een back-up gemaakt die gescheiden wordt bewaard en waarvan het herstel periodiek wordt getest. Of en hoe dit bij Forward is ingericht, is nog onbekend.',
   auditQ:'Worden van de productiegegevens van de webshop back-ups gemaakt en is het herstel aantoonbaar getest?', criterion:'Van de productiegegevens van de webshop (AWS RDS) worden volgens een vastgesteld schema back-ups gemaakt, die gescheiden van productie worden bewaard en waarvan het herstel minimaal jaarlijks aantoonbaar wordt getest.',
   ruleYes:'het schema is vastgesteld, alle geselecteerde back-ups zijn geslaagd en er is een geslaagde hersteltest in 2025.', ruleNo:'er geen schema is, een geselecteerde back-up ontbreekt of mislukt zonder herstelactie, of er geen hersteltest is uitgevoerd.', ruleInsuf:'de back-uplogs of het hersteltestverslag niet worden aangeleverd.',
@@ -7565,6 +7565,20 @@ document.head.insertAdjacentHTML('beforeend', `<style id="rubric-css">
 /* v7.3 — onverwachte fouten niet stil laten verdwijnen: melden, gegevens blijven opgeslagen */
 { let last = 0; const show = m => { if (Date.now() - last < 4000) return; last = Date.now(); try { toast('Er ging iets mis: ' + String(m).slice(0, 140) + '. Je opgeslagen gegevens zijn veilig; probeer het opnieuw of herlaad de app (Ctrl+R).', 1); } catch (e) {} };
   window.addEventListener('error', e => show(e.message || e.error)); window.addEventListener('unhandledrejection', e => show(e.reason?.message || e.reason)); }
+
+/* v7.4 — één stappenmodel: «Data opgevraagd» heet nu «Plannen afgerond» (het plan is af; opvragen is het begin van stap 2).
+   De status volgt de stappen: 1 Plannen → 2 Uitvoeren (2a opvragen, 2b testen) → 3 Oordeel & bevinding → 4 Review → Afgerond. */
+function stepModelMigrate() { if (!DB || DB.updStep74) return; DB.updStep74 = 1; let n = 0;
+  DB.controls.forEach(c => { if (c.status === 'Data opgevraagd') { c.status = 'Plannen afgerond'; n++; } });
+  if (n) log('bijgewerkt (v7.4: status «Data opgevraagd» heet nu «Plannen afgerond»)', 'dossier', n + ' control(s)'); persist(); }
+stepModelMigrate();
+{ const l0 = load; load = function () { l0(); stepModelMigrate(); }; }
+const STEP_TRACK = [['Niet gestart', '1 · Plannen'], ['Plannen afgerond', '2a · Opvragen'], ['Klaar voor uitvoering', '2b · Klaar om te testen'], ['In uitvoering', '2c · Testen → oordeel (3)'], ['Uitgevoerd', '4 · Review'], ['Gereviewd', '✓ Afgerond']];
+{ const w0 = wsProgress; wsProgress = (c, edit) => { const s = ix(c.status, 'tstatus');
+  const track = `<div class="steptrack">${STEP_TRACK.map(([st, l], i) => `<span class="${i < s ? 'done' : i === s ? 'on' : ''}" title="status «${esc(st)}»">${esc(l)}</span>`).join('<i>›</i>')}</div>`;
+  return track + w0(c, edit); }; }
+document.head.insertAdjacentHTML('beforeend', `<style id="steptrack-css">.steptrack{display:flex;flex-wrap:wrap;gap:.2rem .3rem;align-items:center;font-size:.72rem;margin:0 0 .55rem}
+.steptrack span{padding:.1rem .4rem;border-radius:999px;border:1px solid var(--ln2);color:var(--mu)}.steptrack span.done{color:var(--ok);border-color:var(--ok)}.steptrack span.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}.steptrack i{color:var(--mu);font-style:normal}</style>`);
 </script>
 </body>
 </html>
