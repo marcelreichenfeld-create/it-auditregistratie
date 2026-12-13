@@ -7698,6 +7698,29 @@ if (typeof REQ_WHY !== 'undefined') {
   REQ_WHY.designReviewDate = ['Een review telt alleen met naam en datum.', 'week 1.5 (naam van de reviewer en datum van de review)'];
   REQ_WHY.designReviewRes = ['Bij «Niet akkoord» is het plan nog niet af: eerst aanpassen en opnieuw laten reviewen.', 'week 1.5 (peer review en verbeteren)'];
 }
+/* ===== Voorstel 3 (concept 14-12): ontbrekende casusbijlagen A1, A3–A6 in het bronregister =====
+   Alleen wat op de bijlage zelf staat (titel, auteur, versie, datum). Status «Gepland»: wie en wanneer je hem kreeg,
+   en wat hij wel en niet aantoont, vul je zelf in. Geen conclusies. */
+const CASUS_BIJLAGEN = [
+  ['A1', 'Bijlage A1 – Informatiebeveiligingsbeleid (concept)', 'Aisha Mahmoud, Security Officer (Forward BV)', 'versie 0.3 (concept), 14 januari 2025', /(informatiebeveiligingsbeleid|IB-beleid).*concept|concept.*(informatiebeveiligingsbeleid|IB-beleid)/i],
+  ['A3', 'Bijlage A3 – Clean Desk Policy', 'Nina Koster, HR (Forward BV)', 'versie 1.0, 10 juni 2023', /clean\s*desk/i],
+  ['A4', 'Bijlage A4 – Privacyverklaring website forward.nl', 'Forward BV', 'laatst bijgewerkt september 2021', /privacyverklaring|privacy statement/i],
+  ['A5', 'Bijlage A5 – NDA-template (geheimhoudingsverklaring)', 'Forward BV', 'geen versie of datum vermeld', /\bNDA\b|geheimhouding/i],
+  ['A6', 'Bijlage A6 – Organigram (oude versie)', 'Forward BV', 'oude versie, geen datum vermeld', /organigram/i]];
+function casusBijlagenMigrate() {
+  if (!DB || DB.updBijl75) return; DB.updBijl75 = 1;
+  const fw = (DB.companies || []).find(c => c.id === 'forward'); if (!fw) return persist();
+  let n = 0;
+  CASUS_BIJLAGEN.forEach(([a, title, author, edition, kw]) => {
+    const re = new RegExp('bijlage\\s*' + a + '\\b', 'i');
+    if (DB.sources.some(s => s.companyId === 'forward' && (re.test(s.locator || '') || re.test(s.title || '') || kw.test(s.title || '')))) return;
+    const s = {id:nextId('source'), kind:'Bewijsbron', title, author, edition, locator:'Casusdossier Forward BV, bijlage ' + a,
+      use:'', btype:'Document / beleid', reliab:'Intern – handmatig opgesteld', bstatus:'Gepland', obtainedFrom:'', obtainedDate:'', fileRef:'', companyId:'forward'};
+    DB.sources.push(s); log('aangemaakt (casusbijlage ' + a + ')', 'source', s.id, {}, s); n++; });
+  if (n) log('bijgewerkt (casusbijlagen toegevoegd aan het bronregister)', 'dossier', n + ' bron(nen)');
+  persist();
+}
+casusBijlagenMigrate(); { const l0 = load; load = function () { l0(); casusBijlagenMigrate(); }; }
 </script>
 </body>
 </html>
