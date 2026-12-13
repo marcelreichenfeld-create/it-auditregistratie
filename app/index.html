@@ -7688,6 +7688,16 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.head.insertAdjacentHTML('beforeend', `<style id="reqi-css">.reqi{display:inline-flex;align-items:center;justify-content:center;width:1.05rem;height:1.05rem;margin-left:.3rem;padding:0;border-radius:50%;border:1px solid var(--ln2);background:transparent;color:var(--mu);font:italic 700 .68rem/1 Georgia,serif;cursor:pointer;vertical-align:middle}
 .reqi.on{border-color:var(--er);color:var(--er)}.reqi:hover,.reqi:focus-visible{background:var(--p);border-color:var(--p);color:#fff}
 .reqbox{font-size:.74rem;line-height:1.45;margin:.15rem 0 .35rem;padding:.4rem .55rem;border-left:3px solid var(--p);background:var(--bg2,rgba(0,0,0,.03));border-radius:4px;color:var(--tx)}.reqbox div+div{margin-top:.2rem}</style>`);
+/* ===== Voorstel 2 (concept 14-12): review van de testprocedure sluit stap 1 af =====
+   Week 1.5: «één gereviewde en verbeterde testprocedure met naam van de reviewer en datum». Het plan is pas af als een ander het heeft gelezen. */
+RULES.push(['control', d => ix(d.status, 'tstatus') >= 1, {req:['designReviewer', 'designReviewDate', 'designReviewRes']}]);
+CHECKS.push(['control', d => ix(d.status, 'tstatus') < 1 || !/^Niet akkoord/.test(d.designReviewRes || ''),
+  'De review van de testprocedure is «Niet akkoord». Pas de procedure aan en laat hem opnieuw reviewen voordat je «Plannen afgerond» kiest (week 1.5).', null, ['designReviewRes']]);
+if (typeof REQ_WHY !== 'undefined') {
+  REQ_WHY.designReviewer = ['Een andere auditor leest je testprocedure vóór de uitvoering: kan hij de test zonder mondelinge uitleg uitvoeren? Pas daarna is het plan af.', 'week 1.5 (gereviewde testprocedure met naam van de reviewer en datum) · ITAF 1204 (supervisie)'];
+  REQ_WHY.designReviewDate = ['Een review telt alleen met naam en datum.', 'week 1.5 (naam van de reviewer en datum van de review)'];
+  REQ_WHY.designReviewRes = ['Bij «Niet akkoord» is het plan nog niet af: eerst aanpassen en opnieuw laten reviewen.', 'week 1.5 (peer review en verbeteren)'];
+}
 </script>
 </body>
 </html>
