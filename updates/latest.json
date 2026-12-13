@@ -1,8 +1,8 @@
 {
- "version": "7.2.0",
+ "version": "7.3.0",
  "url": "index.html",
- "sha256": "34a8b09e6445b2e7f0ca050857bef9cda4228abad05b7fa7194a3d23e809eb59",
- "notes": "Week 2.3: rapport exporteren naar Word en een voortgangskaart richting het eindassessment (Overzicht).",
+ "sha256": "6b88d171287028db79db13f530effa45d4877a64bf57dbff6702c6c091e801fb",
+ "notes": "Vraag bij sluiten met niet-opgeslagen wijzigingen, melding bij onverwachte fouten, strengere beveiliging. Installeer ook de nieuwe installer 7.3.0 voor het volledige effect.",
  "minShell": "7.1.0",
- "date": "2026-12-08T11:01:41.405Z"
+ "date": "2026-12-13T15:58:20.369Z"
 }

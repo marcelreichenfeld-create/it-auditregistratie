@@ -1,7 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
 !define APP "IT-Auditregistratie"
-!define VER "7.1.0"
+!define VER "7.3.0"
 !define EXE "IT-Auditregistratie.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\nl.forward.itauditregistratie"
 Name "${APP} ${VER}"
@@ -22,7 +22,7 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Dutch"
-VIProductVersion "7.1.0.0"
+VIProductVersion "7.3.0.0"
 VIAddVersionKey /LANG=${LANG_DUTCH} "ProductName" "${APP}"
 VIAddVersionKey /LANG=${LANG_DUTCH} "FileVersion" "${VER}"
 VIAddVersionKey /LANG=${LANG_DUTCH} "FileDescription" "${APP} installatie"

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Forward BV | IT-Auditregistratie</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!--
   IT-Auditregistratie v7 — data-gedreven architectuur (bestand v6_12: CISA-uitbreiding — auditplan, auditrisico & materialiteit,
   governance & beleid, statistische steekproef, werkprogrammasjablonen, rapporten van derden, opvolging, afsluiten & archiveren)
@@ -7560,6 +7561,10 @@ document.head.insertAdjacentHTML('beforeend', `<style id="rubric-css">
 .rbb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--p)}.rbb i.ok{background:#12b76a}.rbb i.wa{background:#f79009}.rbb i.er{background:#f04438}
 .rbb s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx);opacity:.45}
 </style>`);
+
+/* v7.3 — onverwachte fouten niet stil laten verdwijnen: melden, gegevens blijven opgeslagen */
+{ let last = 0; const show = m => { if (Date.now() - last < 4000) return; last = Date.now(); try { toast('Er ging iets mis: ' + String(m).slice(0, 140) + '. Je opgeslagen gegevens zijn veilig; probeer het opnieuw of herlaad de app (Ctrl+R).', 1); } catch (e) {} };
+  window.addEventListener('error', e => show(e.message || e.error)); window.addEventListener('unhandledrejection', e => show(e.reason?.message || e.reason)); }
 </script>
 </body>
 </html>

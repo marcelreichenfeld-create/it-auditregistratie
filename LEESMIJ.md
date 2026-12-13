@@ -1,7 +1,7 @@
 # IT-Auditregistratie – Windows-app
 
 ## Installeren
-1. Start `IT-Auditregistratie-Setup-7.1.0.exe`. Er zijn geen beheerdersrechten nodig.
+1. Start `IT-Auditregistratie-Setup-7.3.0.exe`. Er zijn geen beheerdersrechten nodig.
 2. Windows SmartScreen meldt mogelijk "Onbekende uitgever" (de app is niet digitaal ondertekend): klik op **Meer info → Toch uitvoeren**.
 3. De app verschijnt in het Startmenu en op het bureaublad.
 
@@ -22,6 +22,11 @@ Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze reposit
 - Bestand › Controleren op updates / Update installeren… (handmatig met een `.fwdupdate`-bestand, bijvoorbeeld zonder internet).
 
 Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
+
+## Nieuw in 7.3
+- Vraag bij sluiten of herladen als er niet-opgeslagen wijzigingen zijn (voorheen sloot het venster stil niet).
+- Melding bij onverwachte fouten; herstelaanbod als de app vastloopt.
+- Strengere beveiliging (sandbox, content security policy). Nieuwe installer nodig voor het programmadeel.
 
 ## Nieuw in 7.2 (week 2.3)
 - Rapportage › **Exporteer naar Word**: het rapport zoals in het voorbeeld, met grafieken, als Word-document (.doc). PDF via Afdrukken › printer «Microsoft Print to PDF».

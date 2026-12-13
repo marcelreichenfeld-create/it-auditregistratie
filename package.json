@@ -1,6 +1,6 @@
 {
   "name": "it-auditregistratie",
-  "version": "7.1.0",
+  "version": "7.3.0",
   "description": "IT-auditregistratie: van risico tot onderbouwde bevinding",
   "main": "app/main.js",
   "scripts": {
