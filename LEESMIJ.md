@@ -23,6 +23,9 @@ Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze reposit
 
 Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
 
+## Nieuw in 7.5.1
+- Het plan moet compleet zijn bij «Plannen afgerond»: beslisregels, benodigd bewijs, de velden van elke gekozen methode en (bij een steekproef) populatie, selectiemethode en testattributen. Aantallen (N, n), motivering en tolerantie blijven bij «Klaar voor uitvoering».
+
 ## Nieuw in 7.5
 - Controls & tests: naast elk veld dat verplicht kan worden staat een ⓘ. Klik erop voor wanneer het verplicht is, waarom, en de bron (CISA, NEN-praktijkgids ISO 19011, ISO 27001, lesweken). Rood = nu verplicht.
 - «Benodigd bewijs» blijft verplicht vanaf «Klaar voor uitvoering» (viel eerder weg bij «In uitvoering»).
