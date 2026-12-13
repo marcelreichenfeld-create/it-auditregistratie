@@ -7822,6 +7822,133 @@ ACT['nmap-xlsx'] = () => {
 /* knoppen op 7E Kruisverwijzingen en 7D Normenkader */
 { const x0 = VIEWS.xref; if (x0) VIEWS.xref = (...a) => card({t:'Normenmapping exporteren', i:'📤', p:'week 2.3 · handleiding, methodologie en normenmapping',
     body:`<p class="sm">Een document per audit met per Annex A-maatregel het toetsingskader, de gekoppelde risico's, controls, bevindingen en opvolging, plus BIO2, Cbw/Cbb, EU 2024/2690 en ADR ITGC. ${S.fAudit === 'ALL' ? 'Alle audits van deze organisatie.' : 'Alleen audit ' + esc(S.fAudit) + ' (kies bovenaan «Alle audits» voor alles).'}</p><div class="row" style="margin-top:.5rem">${btn('nmap-word', '📄 Word', {}, '')}${btn('nmap-xlsx', '📊 Excel', {}, '')}</div>`}) + x0(...a); }
+/* ===== Voorstel 1 (concept 14-12): handleiding, methodologie en werking — scherm «Handleiding» + export naar Word =====
+   Rubric 4 Documentatie (12 %): «maakt het gebruik, de werking en de gemaakte keuzes begrijpelijk en navolgbaar».
+   Slide week 2.3: «handleiding, methodologie en normenmapping». De tekst beschrijft de app zoals hij is gebouwd;
+   de Word-export is bedoeld om in eigen woorden aan te passen. */
+const manGo = (tab, l) => btn('tab', l || '→ openen', {tab}, 'sm ghost');
+const MAN = [];
+MAN.push({id:'gebruik', t:'Handleiding', i:'📘', secs:[
+ ['Waarvoor is deze app?', `<p>Met IT-Auditregistratie bereid je een IT-audit voor, leg je het auditwerk vast, rapporteer je erover en volg je de bevindingen op. Alles staat in één dossier per organisatie. Elk onderdeel verwijst met een ID naar de rest (bijvoorbeeld AUD-001 → RSK-003 → CTL-011 → BRN-012 → BEV-001), zodat de hele keten van norm tot opvolging navolgbaar is.</p>
+  <p>De volgorde van werken volgt de keten uit de opdracht: <b>norm of criterium → risico → control → test en bewijs → bevinding → aanbeveling → rapportage en opvolging</b>.</p>`],
+ ['Starten', `<ol><li><b>Eerste keer:</b> kies een wachtwoord. Je krijgt een <b>herstelcode</b>; bewaar die. Daarmee zet je later zelf een nieuw wachtwoord als je het vergeet.</li>
+  <li><b>Organisatie kiezen:</b> linksonder bij <i>Organisaties</i>. Elke organisatie heeft een eigen dossier (bijvoorbeeld Forward BV).</li>
+  <li><b>Audit kiezen:</b> bovenaan staat een keuzelijst met de audits. «Alle audits» toont alles van deze organisatie.</li>
+  <li><b>Zoeken:</b> <kbd>Ctrl</kbd>+<kbd>K</kbd> zoekt in risico's, controls, tests, bewijs en bevindingen.</li></ol>`],
+ ['De schermen in volgorde van de audit', () => `<table class="mtab"><tr><th>Scherm</th><th>Waarvoor</th><th>Wat je er doet</th><th></th></tr>${[
+   ['welcome', 'Overzicht', 'Stand van zaken', 'Zie wat er nog moet gebeuren, met de voortgangskaart richting het eindassessment (20 controlontwerpen, onderzochte controls, methoden, bevindingen).'],
+   ['form', 'Auditformulier', 'Opdracht en planning', 'Leg aanleiding, doel, scope, toetsingskader (normenkader), onderzochte periode, auditrisico en materialiteit vast. Hier staan ook opdrachtbrief, auditcharter en auditplan.'],
+   ['dossier', 'Auditdossiers', 'Overzicht per audit', 'Bekijk de audits van de organisatie en sluit een audit af.'],
+   ['gov', 'Governance & beleid', 'Context van de auditee', 'Leg de governance-situatie en het beleid van de auditee vast (wat bestaat, wat ontbreekt).'],
+   ['risks', "Risico's", 'Risicoanalyse', 'Beschrijf per risico gebeurtenis, gevolg, kans en impact (5 × 5), de bestaande beheersing en de behandeling met de voorgenomen Annex A-maatregelen.'],
+   ['controls', 'Controls & tests', 'Auditwerk', 'Werk per control vier stappen af: 1 Plannen, 2 Uitvoeren, 3 Oordeel & bevinding, 4 Review. Informatievragen, antwoorden en gesprekken leg je hier ook vast.'],
+   ['library', 'Bronnen, bewijs & normen', 'Bewijs en normen', 'Het bronregister (normbronnen, methodiekbronnen, bewijsbronnen), het bewijsoverzicht, het normenkader en de kruisverwijzingen naar BIO2, Cbw en ADR ITGC, met de export van de normenmapping.'],
+   ['concl', 'Eindoordeel', 'Conclusie per audit', 'Het totaaloordeel over de audit en het sluitingsgesprek.'],
+   ['chain', 'Auditketen', 'Navolgbaarheid', 'Laat per norm zien welk risico, welke control, welk bewijs, welke bevinding en welke opvolging erbij horen.'],
+   ['report', 'Rapportage & afdrukken', 'Rapport', 'Maak een management-, bevindingen- of opvolgingsrapport uit de dossiergegevens. Afdrukken, PDF of Word.'],
+   ['trail', 'Audit trail', 'Wie deed wat', 'Elke wijziging met tijd, gebruiker en een hashketen die laat zien of er achteraf iets is veranderd.'],
+   ['versions', 'Versies & herstel', 'Herstelpunten', 'Maak een herstelpunt, zet een eerdere versie terug, of exporteer en importeer het dossier.'],
+   ['devwork', 'Werklog & proeven', 'Verantwoording van het bouwen', 'Je ontwikkelwerklog per week en de proeven en peer tests van de app.'],
+   ['users', 'Gebruikers & rechten', 'Accounts en rollen', 'Maak accounts aan voor teamleden, een reviewer of de auditklant (alleen lezen).']
+  ].map(([k, n, w, d]) => `<tr><td><b>${n}</b></td><td>${w}</td><td>${d}</td><td>${manGo(k)}</td></tr>`).join('')}</table>`],
+ ['Een control afwerken in vier stappen', `<ol><li><b>Plannen</b> (status «Niet gestart» → «Plannen afgerond»): koppeling aan audit en risico, Annex A-maatregel, kenmerken, criterium en beslisregels, benodigd bewijs, testmethode(n), teststappen, steekproefopzet, beperking en bronnen. Een medestudent reviewt de testprocedure. Pas dan is het plan af.</li>
+  <li><b>Uitvoeren</b> («Klaar voor uitvoering» → «In uitvoering»): vraag gegevens op (informatievraag, antwoord, gesprek), voer de teststappen uit, vul het steekproefwerkblad in en leg het bewijs vast in het bronregister.</li>
+  <li><b>Oordeel & bevinding</b> («Uitgevoerd»): beantwoord de vier kernvragen over het bewijs, trek per niveau (opzet, bestaan, werking) een conclusie, kies het eindoordeel en onderbouw het. Bij «Gedeeltelijk effectief» of «Niet effectief» maak je een bevinding.</li>
+  <li><b>Review</b> («Gereviewd»): een ander account tekent af (vier-ogenprincipe). Dan staat de control op ✓ Afgerond.</li></ol>
+  <p>De stappenbalk bovenaan de werkruimte laat zien waar een control staat. Bij elke stap toont de app wat nog nodig is.</p>`],
+ ['Verplichte velden, concept en «onbekend»', `<p>Een rode ster betekent: nu verplicht. Naast elk veld dat verplicht kan worden staat een <b>ⓘ</b>. Klik erop en je ziet wanneer het veld verplicht is, waarom, en volgens welke bron. Een rode ⓘ betekent: nu verplicht.</p>
+  <p>Weet je iets nog niet, dan heb je twee mogelijkheden: <b>«Toch opslaan als concept»</b> (de ontbrekende velden blijven gemarkeerd) of het veld markeren als <b>«onbekend»</b> met een reden. Verzin geen gegevens: wat niet is vastgesteld, leg je vast als «niet vastgesteld».</p>`],
+ ['Bewaren, back-ups en updates (Windows)', `<ul><li>Alles wordt automatisch bewaard in <code>%APPDATA%\\IT-Auditregistratie\\data</code> op deze computer. Bijlagen (screenshots, bestanden) staan in de map <code>bijlagen</code>.</li>
+  <li>De app maakt zelf back-ups: bij het starten en daarna hooguit één per 10 minuten (de laatste 50, plus één per dag gedurende 90 dagen). Via <i>Bestand</i> maak je er zelf een, zet je er een terug of open je de datamap.</li>
+  <li>Updates komen automatisch. Bij het starten kijkt de app of er een nieuwe versie is, controleert de vingerafdruk (SHA-256), maakt eerst een back-up en vraagt «Nu herladen». Via <i>Help › Terug naar ingebouwde versie</i> ga je terug.</li></ul>`],
+ ['Review en demonstratie met één persoon', `<p>Een control kan alleen op «Gereviewd» komen als een <b>ander account</b> aftekent. Werk je alleen, maak dan bij <i>Gebruikers & rechten</i> een account voor een medestudent met de rol <b>Reviewer</b>, of activeer het voorbeeldaccount «Sanne de Wit» en geef het een eigen wachtwoord. Log voor de review uit en in met dat account. Het vier-ogenprincipe is bewust niet te omzeilen (CISA 28e §1.9.4, ITAF 1204). ${manGo('users', '→ Gebruikers & rechten')}</p>`]
+]});
+MAN.push({id:'methode', t:'Methodologie', i:'🧭', secs:[
+ ['Uitgangspunt', `<p>De app volgt een <b>risicogebaseerde IT-audit</b>. Het proces komt uit de NEN-praktijkgids ISO 19011 (audit initiëren, voorbereiden, uitvoeren, rapporteren, afronden en opvolgen) en uit hoofdstuk 1 van het CISA Review Manual 28e (planning, controls, auditprogramma, testen en steekproeven, bewijs, data-analyse, rapportage, kwaliteit). Het normenkader is ISO/IEC 27001:2022 bijlage A met de toelichting uit ISO/IEC 27002:2022, aangevuld met het NOREA Privacy Control Framework. BIO2, de Cyberbeveiligingswet (NIS2) en het ADR ITGC-kader dienen als kruisverwijzing.</p>`],
+ ['Fasen en waar ze in de app staan', `<table class="mtab"><tr><th>Fase</th><th>Wat gebeurt er</th><th>In de app</th><th>Bron</th></tr>
+  <tr><td>1. Opdracht en planning</td><td>Aanleiding, doel, scope, toetsingskader, periode; inschatting van auditrisico (inherent risico, controlrisico, detectierisico) en materialiteit.</td><td>Auditformulier</td><td>CISA 28e §1.3, §1.5 · NEN-praktijkgids h5–6</td></tr>
+  <tr><td>2. Risicoanalyse</td><td>Risico's met kans × impact (5 × 5), bestaande beheersing, behandeling en voorgenomen Annex A-maatregelen.</td><td>Risico's</td><td>ISO 31000 §6.4–6.5 · ISO/IEC 27005 · CISA 28e §1.3.4–1.3.6</td></tr>
+  <tr><td>3. Ontwerp van de test</td><td>Per control: criterium, beslisregels vooraf, testmethode, genummerde stappen, steekproefopzet, mogelijke beperking, bronnen; review door een collega.</td><td>Controls & tests › stap 1</td><td>CISA 28e §1.5.3 (auditprogramma) · lesweek 1.5–1.6</td></tr>
+  <tr><td>4. Uitvoering en bewijs</td><td>Opvragen, testen, steekproefwerkblad, bewijs vastleggen met herkomst en aard; toetsen of het bewijs voldoende, relevant en betrouwbaar is.</td><td>Controls & tests › stap 2 · Bronnen & bewijs</td><td>CISA 28e §1.6–1.8 · NEN-praktijkgids §7.4</td></tr>
+  <tr><td>5. Oordeel</td><td>Per niveau (opzet → bestaan → werking) een conclusie; het eindoordeel volgt uit het zwakste niveau en uit de beslisregels.</td><td>Controls & tests › stap 3</td><td>CISA 28e §1.6.1 · lesweek 1.5–1.6</td></tr>
+  <tr><td>6. Bevindingen</td><td>Criterium, situatie, oorzaak, gevolg en aanbeveling; classificatie en prioriteit; reactie van het management (wederhoor).</td><td>Controls & tests › stap 3 (Bevindingen)</td><td>NEN-praktijkgids §7.5 · CISA 28e §1.9.1</td></tr>
+  <tr><td>7. Rapportage</td><td>Rapport uit de geregistreerde gegevens; sluitingsgesprek.</td><td>Eindoordeel · Rapportage</td><td>CISA 28e §1.9.2–1.9.3 · NEN-praktijkgids §7.7, §8.1</td></tr>
+  <tr><td>8. Opvolging</td><td>Per bevinding de opvolging met eigenaar, termijn en status, tot verificatie en sluiting.</td><td>Bevindingen · Rapportage (opvolgingsrapport)</td><td>CISA 28e §1.9.5</td></tr>
+  <tr><td>9. Kwaliteit</td><td>Review door een tweede persoon, audit trail en versiebeheer.</td><td>Review · Audit trail · Versies</td><td>CISA 28e §1.9.4, §1.10 · ITAF 1204</td></tr></table>`],
+ ['Kernbegrippen', `<dl class="mdl"><dt>Status en oordeel</dt><dd>De status zegt hoe ver je bent (Niet gestart … Gereviewd). Het oordeel zegt wat je hebt vastgesteld. Het zijn twee aparte gegevens.</dd>
+  <dt>Opzet, bestaan, werking</dt><dd>Opzet: is de control passend ontworpen? Bestaan: is hij op één moment aantoonbaar ingevoerd? Werking: heeft hij over de hele periode gewerkt? «Effectief» kan alleen als alle drie effectief zijn.</dd>
+  <dt>Beslisregels vooraf</dt><dd>Wanneer is de control effectief, niet effectief of niet te beoordelen? Dat leg je vast in het plan, vóór je bewijs ziet.</dd>
+  <dt>Normbron, methodiekbron, bewijsbron</dt><dd>Wat toets je, hoe onderzoek je het, wat tref je aan. Elke control verwijst naar bron-ID's met een concrete vindplaats.</dd>
+  <dt>Aard van het bewijs</dt><dd>Beschrijving (onderbouwt opzet), configuratie (bestaan op één moment) of werking (gedrag in de praktijk).</dd>
+  <dt>Informatiebeperking</dt><dd>Ontbreekt bewijs, dan registreer je een beperking en kies je «Niet te beoordelen» of «Aanvullend toetsen». Een ontbrekend document bewijst niet automatisch dat de control faalt.</dd>
+  <dt>Herbeoordeling</dt><dd>Komt er na een conclusie nieuwe informatie, dan leg je vast waarom je de conclusie wijzigt of handhaaft. De eerdere conclusie blijft bewaard.</dd></dl>`],
+ ['Grenzen van deze audit', `<p>Het gaat om een fictieve onderwijscasus. Er worden geen echte interviews of gesprekken gehouden; alleen de casusinformatie en de bijlagen zijn bewijs. Wat de casus niet vermeldt, staat als «niet vastgesteld». De app trekt zelf geen conclusies: oordelen, bevindingen en aanbevelingen zijn het werk van de auditor.</p>`]
+]});
+MAN.push({id:'werking', t:'Werking & ontwerpkeuzes', i:'⚙️', secs:[
+ ['Opbouw', `<ul><li><b>Windows-programma</b> (Electron). De gebruikersinterface is één HTML-bestand; het programmadeel regelt opslag, back-ups en updates.</li>
+  <li><b>Lokaal, geen cloud.</b> Het dossier staat op de eigen computer. De app maakt geen netwerkverbindingen, behalve de controle op updates bij het starten.</li>
+  <li><b>Updates</b> komen uit de GitHub-repository en worden alleen geladen als de SHA-256-vingerafdruk klopt, na een automatische back-up.</li></ul>`],
+ ['Gegevensmodel', `<table class="mtab"><tr><th>Onderdeel</th><th>ID</th><th>Koppelt aan</th></tr>
+  <tr><td>Organisatie</td><td>–</td><td>heeft eigen audits, risico's, controls, bronnen</td></tr>
+  <tr><td>Audit</td><td>AUD</td><td>toetsingskader (Annex A), periode, team</td></tr>
+  <tr><td>Risico</td><td>RSK</td><td>audit; voorgenomen Annex A-maatregelen</td></tr>
+  <tr><td>Control</td><td>CTL</td><td>audit, risico, Annex A (en PCF), bronnen, bewijs, informatievragen</td></tr>
+  <tr><td>Controltest</td><td>TST</td><td>control; normkaart, uitvoering, uitkomst</td></tr>
+  <tr><td>Bron / bewijs</td><td>BRN</td><td>controls (bron of bewijs), bijlagen met SHA-256</td></tr>
+  <tr><td>Informatievraag, antwoord, gesprek</td><td>IV, ANT, GV</td><td>audit en controls</td></tr>
+  <tr><td>Bevinding</td><td>BEV</td><td>control, gebruikt bewijs, aanbeveling, opvolging</td></tr>
+  <tr><td>Gebruiker en audit trail</td><td>–</td><td>elke wijziging: wie, wat, wanneer, hashketen</td></tr></table>`],
+ ['Beveiliging en integriteit', `<ul><li>Wachtwoorden worden niet opgeslagen, alleen een PBKDF2-SHA256-afleiding (600.000 iteraties). Met een herstelcode zet je zelf een nieuw wachtwoord.</li>
+  <li>Rollen bepalen wat je mag (teamleider, auditor, co-auditor, reviewer, auditklant). Een reviewer kan lezen en aftekenen, een auditklant alleen lezen. Aftekenen kan nooit door de uitvoerder zelf.</li>
+  <li>De audit trail is een hashketen: elke regel bevat de hash van de vorige. Achteraf wijzigen valt op.</li>
+  <li>Herstelpunten, automatische back-ups en een back-up vóór elke update voorkomen gegevensverlies.</li>
+  <li>Het venster draait in een afgeschermde omgeving (sandbox, content security policy zonder netwerktoegang).</li></ul>`],
+ ['Ontwerpkeuzes', `<table class="mtab"><tr><th>Keuze</th><th>Waarom</th></tr>
+  <tr><td>Eén dossier per organisatie, onderdelen gekoppeld met ID's</td><td>De keten van norm tot opvolging moet terug te vinden zijn (opdracht §1, rubric 2).</td></tr>
+  <tr><td>Vaste stappen met verplichte velden per stap</td><td>Wat in een stap nodig is, moet er zijn voor de volgende stap (CISA 28e §1.5.3: het auditprogramma ligt vast vóór het veldwerk). De ⓘ laat per veld zien waarom.</td></tr>
+  <tr><td>Status en oordeel apart</td><td>Hoe ver je bent zegt niets over wat je hebt vastgesteld (lesweek 1.5).</td></tr>
+  <tr><td>Eén bronregister voor normen, methodiek en bewijs</td><td>Eén bewijsstuk kan meerdere controls onderbouwen en is altijd herleidbaar naar herkomst en vindplaats.</td></tr>
+  <tr><td>Concept opslaan en «onbekend» markeren</td><td>Een onvolledige registratie blijft bruikbaar zonder dat er gegevens verzonnen worden.</td></tr>
+  <tr><td>Review alleen door een ander account</td><td>Vier-ogenprincipe (CISA 28e §1.9.4, ITAF 1204).</td></tr>
+  <tr><td>Lokaal bewaren met automatische back-ups</td><td>Auditgegevens zijn vertrouwelijk; geen afhankelijkheid van een netwerk of cloud.</td></tr>
+  <tr><td>Rapport en normenmapping uit de dossiergegevens</td><td>Wat in het rapport staat, staat ook in het dossier (geen losse tekst die afwijkt).</td></tr></table>
+  <p class="xs mu">Dit zijn de keuzes zoals ze in de app zijn gebouwd. Pas ze in de Word-export aan in je eigen woorden: je moet ze bij de demonstratie zelf kunnen uitleggen.</p>`]
+]});
+MAN.push({id:'velden', t:'Verplichte velden', i:'✳️', secs:[
+ ['Wanneer is een veld van een control verplicht, en waarom?', () => {
+   if (typeof REQ_WHY === 'undefined' || typeof reqScan !== 'function') return '<p>Niet beschikbaar.</p>';
+   const sc = reqScan({id:'X', status:'Niet gestart'}), lab = {}; fieldsOf(F.control).forEach(f => lab[f[0]] = f[1]); const seen = new Set();
+   const rows = Object.keys(REQ_WHY).filter(k => lab[k] && REQ_WHY[k]).filter(k => { const w = REQ_WHY[k]; if (seen.has(w)) return false; seen.add(w); return true; })
+     .map(k => { const t = reqInfoText(sc, k).split('\n'); return `<tr><td><b>${esc(lab[k])}</b></td><td>${esc(t[0])}</td><td>${esc(REQ_WHY[k][0])}</td><td class="xs">${esc(REQ_WHY[k][1])}</td></tr>`; }).join('');
+   return `<p>Dezelfde uitleg staat achter de ⓘ bij elk veld. «Wanneer» rekent de app uit met dezelfde regels als bij Opslaan.</p><table class="mtab"><tr><th>Veld</th><th>Wanneer</th><th>Waarom</th><th>Bron</th></tr>${rows}</table>`; }]
+]});
+/* Word-export: zelfstandig, zodat dit voorstel ook zonder voorstel 4 werkt */
+function manWordSave(title, body, fn) {
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page WordSection1{size:595.3pt 841.9pt;margin:56pt 56pt 56pt 56pt}div.WordSection1{page:WordSection1}${typeof WORD_CSS === 'string' ? WORD_CSS : ''}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #d0d5dd;padding:3pt 4pt;vertical-align:top;font-size:9pt}th{background:#1d4ed8;color:#fff;text-align:left}h1{font-size:16pt}h2{font-size:13pt}h3{font-size:11.5pt;margin-top:12pt}.mu,.xs{color:#667085}dt{font-weight:bold;margin-top:6pt}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+  const url = URL.createObjectURL(new Blob(['\ufeff' + html], {type:'application/msword'})), el = Object.assign(document.createElement('a'), {href:url, download:fn});
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+const manSec = ([t, b]) => `<h3>${esc(t)}</h3>${typeof b === 'function' ? b() : b}`;
+VIEWS.manual = function () {
+  const sub = MAN.some(m => m.id === S.manSub) ? S.manSub : MAN[0].id, m = MAN.find(x => x.id === sub);
+  return `<div class="pagehead"><div><h1>Handleiding & methodiek</h1><p>Hoe je de app gebruikt, welke auditmethode erin zit, hoe hij werkt en waarom hij zo is gebouwd. Met één klik naar Word om in te leveren en in eigen woorden aan te passen.</p></div><div class="row">${btn('man-word', '📄 Alles naar Word', {}, 'pr')}</div></div>
+    <div class="subnav">${MAN.map(x => `<button data-act="man-sub" data-sub="${x.id}" class="${x.id === sub ? 'active' : ''}">${x.i} ${esc(x.t)}</button>`).join('')}</div>`
+    + card({t:m.t, i:m.i, body:`<div class="manual">${m.secs.map(manSec).join('')}</div>`});
+};
+ACT['man-sub'] = ({sub}) => { S.manSub = sub; render(); };
+ACT['man-word'] = () => {
+  const strip = h => h.replace(/<button[\s\S]*?<\/button>/g, '').replace(/<th><\/th>|<td><\/td>/g, '');
+  const body = `<h1>Handleiding en methodiek – IT-Auditregistratie</h1><p class="mu">Versie van de app: ${esc(document.getElementById('app-ver')?.textContent || '')} · ${esc(company().name || '')} · gegenereerd op ${esc(fmtTs(new Date()))}. Concept: pas aan in eigen woorden.</p>`
+    + MAN.map((m, i) => `<h1 style="page-break-before:always">${i + 1}. ${esc(m.t)}</h1>` + m.secs.map(s => strip(manSec(s))).join('')).join('');
+  manWordSave('Handleiding en methodiek', body, `Handleiding_IT-Auditregistratie_${new Date().toISOString().slice(0, 10)}.doc`);
+  log('geëxporteerd (handleiding, Word)', 'dossier', ''); persist(); toast('Handleiding geëxporteerd naar Word.');
+};
+{ const i = TABS.findIndex(x => x[0] === 'users'); TABS.splice(i + 1, 0, ['manual', 'info', '0', 'Handleiding & methodiek', 'Controle & beheer']); TABS.forEach((t, n) => { t[2] = String(n + 1); }); }
+document.head.insertAdjacentHTML('beforeend', `<style id="manual-css">.manual h3{margin:1rem 0 .4rem;font-size:1rem}.manual h3:first-child{margin-top:0}.manual p,.manual li,.manual dd{font-size:.86rem;line-height:1.55}
+.manual ol,.manual ul{padding-left:1.2rem}.mtab{width:100%;border-collapse:collapse;font-size:.8rem;margin:.3rem 0}.mtab th,.mtab td{border:1px solid var(--ln2);padding:.35rem .5rem;vertical-align:top;text-align:left}.mtab th{background:var(--sf2,rgba(0,0,0,.04))}
+.mdl dt{font-weight:700;font-size:.86rem;margin-top:.5rem}.mdl dd{margin:.1rem 0 0 0}kbd{border:1px solid var(--ln2);border-radius:4px;padding:0 .3rem;font-size:.75rem}</style>`);
 </script>
 </body>
 </html>
