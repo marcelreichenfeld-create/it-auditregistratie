@@ -1,8 +1,8 @@
 {
- "version": "7.5.2",
+ "version": "7.5.3",
  "url": "index.html",
- "sha256": "ef33d95f6d47e9618f04cec75c7aee97bba93cc070491269f210d455f6850e09",
- "notes": "20 controlontwerpen (concept 14-12) verwerkt in het Forward-dossier: bestaande controls alleen aangevuld (lege velden), 8 nieuwe controls; vooraf automatisch herstelpunt.",
+ "sha256": "ebc5c51e3ac31dfc34f4ea34f1686548282c001484c2805ecb72a2a382f2756c",
+ "notes": "Forward-dossier: de 8 extra voorbeeldcontrols die niet in de 20 controlontwerpen zitten zijn verwijderd (niet als er een test of bevinding aan hangt); vooraf herstelpunt.",
  "minShell": "7.1.0",
- "date": "2026-12-14T09:40:38.271Z"
+ "date": "2026-12-14T09:47:34.879Z"
 }

@@ -7721,7 +7721,7 @@ const C20_SRC = {
 
 function c20Apply() {
   const a = DB.audits.find(x => x.id === 'AUD-001' && x.companyId === 'forward') || DB.audits.find(x => x.companyId === 'forward'); if (!a) return null;
-  if (typeof vsSave === 'function') { try { vsSave('Automatisch vóór 20 controlontwerpen (14-12)', true); } catch (e) { console.warn(e); } }
+  if (typeof vsSave === 'function') { try { vsSave('Automatisch vóór 20 controlontwerpen (14-12)', true); window.__c20snap = 1; } catch (e) { console.warn(e); } }
   const now = new Date().toISOString(), by = 'Controlontwerpen 14-12 (concept)', st = {created:now, createdBy:by}, n = {nieuw:0, aangevuld:0, ongewijzigd:0, risk:0, src:0}, rmap = {}, smap = {};
   const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length);
   const mkRisk = k => { if (rmap[k] !== undefined) return rmap[k]; const {bo1, ...r} = C20_RISKS.find(x => x.k === k) || {}; if (!r.k) return rmap[k] = '';
@@ -7760,6 +7760,25 @@ function c20Migrate() { if (!DB || DB.updC20) return; DB.updC20 = 1; const n = c
   if (n) setTimeout(() => { try { toast(`20 controlontwerpen verwerkt in AUD-001: ${n.nieuw} nieuw, ${n.aangevuld} aangevuld (alleen lege velden), ${n.ongewijzigd} ongewijzigd. Herstelpunt gemaakt.`); render(); } catch (e) {} }, 800); }
 c20Migrate();
 { const l0 = load; load = function () { l0(); c20Migrate(); }; }
+</script>
+<script>
+"use strict";
+/* v7.5.3 — op verzoek van de student (14-12): de 8 voorbeeldcontrols van bouwopdracht 1 die niet in de 20 controlontwerpen
+   zitten verwijderen uit AUD-001, zodat precies de 20 ontwerpen overblijven. Alleen als er geen test of bevinding aan hangt;
+   vooraf een automatisch herstelpunt; elke verwijdering staat in de audit trail. */
+const C20_DROP = ['A.8.16', 'A.8.12', 'A.5.14', 'A.8.29', 'A.5.26', 'A.8.7', 'A.6.3', 'A.8.8'];
+function c20DropMigrate() { if (!DB || DB.updC20drop) return; DB.updC20drop = 1;
+  const a = DB.audits.find(x => x.id === 'AUD-001' && x.companyId === 'forward') || DB.audits.find(x => x.companyId === 'forward'); if (!a) { persist(); return; }
+  const cand = DB.controls.filter(c => c.auditId === a.id && !c.c20key && C20_DROP.includes((c.annex || [])[0]));
+  const keep = [], drop = [];
+  cand.forEach(c => (DB.findings.some(f => f.ctlId === c.id) || DB.tests.some(t => t.ctlId === c.id) ? keep : drop).push(c));
+  if (drop.length && !window.__c20snap && typeof vsSave === 'function') { try { vsSave('Automatisch vóór verwijderen 8 extra voorbeeldcontrols (14-12)', true); } catch (e) { console.warn(e); } }
+  drop.forEach(c => log('verwijderd', 'control', c.id, {...c, reden:'Niet in de 20 controlontwerpen (keuze student 14-12); update 7.5.3'}));
+  const ids = new Set(drop.map(c => c.id)); DB.controls = DB.controls.filter(c => !ids.has(c.id));
+  DB.c20drop = {ts:new Date().toISOString(), verwijderd:[...ids], behouden:keep.map(c => c.id)}; persist();
+  if (drop.length || keep.length) setTimeout(() => { try { toast(`${drop.length} extra voorbeeldcontrol(s) verwijderd${keep.length ? `; behouden omdat er een test of bevinding aan hangt: ${keep.map(c => c.id).join(', ')}` : ''}. Herstelpunt gemaakt.`); render(); } catch (e) {} }, 1200); }
+c20DropMigrate();
+{ const l0 = load; load = function () { l0(); c20DropMigrate(); }; }
 </script>
 </body>
 </html>
