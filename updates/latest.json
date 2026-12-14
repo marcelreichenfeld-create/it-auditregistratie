@@ -1,8 +1,8 @@
 {
- "version": "7.5.1",
+ "version": "7.5.3",
  "url": "index.html",
- "sha256": "2282632715464d91f51fbbc11dd97c396d4258bdfd30ed9abdeb36de6d440eea",
- "notes": "Plannen afgerond = plan compleet: beslisregels, benodigd bewijs, methodevelden en steekproefopzet zijn dan verplicht.",
+ "sha256": "ebc5c51e3ac31dfc34f4ea34f1686548282c001484c2805ecb72a2a382f2756c",
+ "notes": "Forward-dossier: de 8 extra voorbeeldcontrols die niet in de 20 controlontwerpen zitten zijn verwijderd (niet als er een test of bevinding aan hangt); vooraf herstelpunt.",
  "minShell": "7.1.0",
- "date": "2026-12-13T22:54:55.363Z"
+ "date": "2026-12-14T09:47:34.879Z"
 }
