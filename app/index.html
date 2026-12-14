@@ -640,7 +640,7 @@ const F = {
    ['soaRef','Verklaring van toepasselijkheid (VvT) & risicobehandelplan van de auditee','t',{span:1,ph:'Bijv. VvT versie en datum, of: niet aanwezig',h:'ISO 27007 §5.5.2.2 d–e & bijlage A.4'}]]},
   {t:'9. Onderzochte periode',id:'a-period',i:'📅',p:'Tijdsbestek',src:['Chronologie incidenten casus §7.','ISO 19011:2018 §5.2.2|CISA 28th §1.9.3','Een auditoordeel is altijd tijdgebonden omdat IT-systemen continu wijzigen.'],f:[
    ['periodFrom','Periode vanaf','d',{req:1}],['periodTo','Periode tot en met','d',{req:1}],['periodAgree','Status periode','s',{o:'agree',h:'week 2-3: voorlopige periode herkenbaar als voorstel'}]]},
-  {t:'10. Auditrisico & materialiteit (risicogebaseerde planning)',id:'a-risk',i:'⚖️',p:'Planning',src:['Eigen inschatting op basis van de casusincidenten, de risicoanalyse (scherm 5) en de governance-situatie.','CISA 28e §1.3.3 (audit risk and materiality)|CISA 28e §1.3.5–§1.3.6|ITAF 1201 & 1204','Auditrisico = inherent risico × controlrisico × detectierisico. Hoe hoger inherent en controlrisico, hoe lager het aanvaardbare detectierisico en hoe meer en sterker bewijs nodig is.'],f:[
+  {t:'10. Auditrisico & materialiteit (risicogebaseerde planning)',id:'a-risk',i:'⚖️',p:'Planning',src:['Eigen inschatting op basis van de casusincidenten, de risicoanalyse (scherm Risico\'s) en de governance-situatie.','CISA 28e §1.3.3 (audit risk and materiality)|CISA 28e §1.3.5–§1.3.6|ITAF 1201 & 1204','Auditrisico = inherent risico × controlrisico × detectierisico. Hoe hoger inherent en controlrisico, hoe lager het aanvaardbare detectierisico en hoe meer en sterker bewijs nodig is.'],f:[
    ['riskInh','Inherent risico van het auditobject','s',{o:'hml',h:'risico zonder rekening te houden met beheersmaatregelen'}],['riskCtl','Verwacht controlrisico','s',{o:'hml',h:'kans dat de interne beheersing een materiële fout niet tijdig voorkomt of ontdekt'}],
    ['detCalc','Aanvaardbaar detectierisico & gevolg voor de testaanpak','x',{span:1}],
    ['materiality','Materialiteit: wanneer is een tekortkoming significant voor de opdrachtgever?','a',{span:1,ph:'Bijv. elke toegang van een uitgestroomde medewerker tot productie of klantdata is materieel; een vertraagde intrekking zonder gebruik en binnen de eigen afspraak niet',h:'CISA 28e §1.3.3 & §1.9.4: bepaalt welke afwijkingen in het rapport komen'}],
@@ -1216,17 +1216,17 @@ const SRC = {
  profile:['Organisatiegegevens zoals vastgelegd bij het aanmaken van de organisatie.', 'ISO 19011:2018 §5.2.2|ISO/IEC 27001:2022 §4.1', 'De auditor legt de context van de organisatie vast voordat risico\'s en controls worden bepaald.'],
  matrix:['Kans- en impactscores uit het risicoregister, na eigen analyse van de casusincidenten (§7).', 'ISO/IEC 27001:2022 §6.1.2 d–e|ISO 31000:2018 §6.4.3–§6.4.4', 'Maakt de prioritering ten opzichte van de risicobereidheid in één oogopslag zichtbaar.'],
  risks:['Casusdossier Forward (§3, §5, §7, bijlagen A2, A7, A8, A10) en eigen, gemarkeerde aannames.', 'ISO/IEC 27001:2022 §6.1.2 c–e & §6.1.3|ISO 31000:2018 §6.4.2 & §6.5|Forward week 1.4', 'Legt vast welke risico\'s binnen scope vallen, wie eigenaar is en welke behandeling is gekozen; basis voor de controlselectie.'],
- controls:['Vertaling van het risicoregister (scherm 5) naar beheersmaatregelen, op basis van normtekst (onderwijslicentie) en casusbijlagen; bewijs, controltests (week 1.6) en oordeel worden per control vastgelegd.', 'Forward week 1.5 slide 4-10|ISO/IEC 27001:2022 bijlage A & §6.1.3|ISO/IEC 27007:2022 §6.4.6.2|CISA 28th §1.4 & §1.6|ISACA ITAF 1203', 'Het werkprogramma legt vooraf vast welke controls per risico worden getoetst en hoe; de keten risico → control → test blijft navolgbaar.'],
+ controls:['Vertaling van het risicoregister (scherm Risico\'s) naar beheersmaatregelen, op basis van normtekst (onderwijslicentie) en casusbijlagen; bewijs, controltests (week 1.6) en oordeel worden per control vastgelegd.', 'Forward week 1.5 slide 4-10|ISO/IEC 27001:2022 bijlage A & §6.1.3|ISO/IEC 27007:2022 §6.4.6.2|CISA 28th §1.4 & §1.6|ISACA ITAF 1203', 'Het werkprogramma legt vooraf vast welke controls per risico worden getoetst en hoe; de keten risico → control → test blijft navolgbaar.'],
  workpaper:['Eigen testontwerp op basis van casusfeiten, normtekst en methodiek; uitvoering en review vastgelegd in de app.', 'ISO 19011:2018 §6.3.4 & §6.4.7|ISO/IEC 27007:2022 §6.4.7.2 & bijlage A.2.1|ISACA ITAF 1204 & 1205|CISA 28th §1.6–§1.8', 'Een werkpapier moet zonder mondelinge toelichting door een andere auditor uitgevoerd en gereviewd kunnen worden.'],
- tests:['Opdracht week 1.6 (Forward_week6): HR-personeelslijst en accountoverzicht als bronbestanden; de controltest hoort bij een control op scherm 6.', 'Forward week 1.6 producten 1–3|ISO 19011:2018 §6.4.7–§6.4.9|ISO/IEC 27007:2022 §6.4.7.2 d|CISA 28th §1.8.1|ISACA ITAF 1205', 'Een oordeel is alleen verdedigbaar als test, bewijsregels en beperking samen en herleidbaar zijn vastgelegd.'],
+ tests:['Opdracht week 1.6 (Forward_week6): HR-personeelslijst en accountoverzicht als bronbestanden; de controltest hoort bij een control op het scherm Controls & tests.', 'Forward week 1.6 producten 1–3|ISO 19011:2018 §6.4.7–§6.4.9|ISO/IEC 27007:2022 §6.4.7.2 d|CISA 28th §1.8.1|ISACA ITAF 1205', 'Een oordeel is alleen verdedigbaar als test, bewijsregels en beperking samen en herleidbaar zijn vastgelegd.'],
  testform:['Eigen analyse van de bronbestanden (zonder generatieve AI) en eigen lezing van de normtekst.', 'ISO/IEC 27001:2022 A.5.18|ISO/IEC 27002:2022 §5.18|Forward week 1.6 (normkaart)', 'Normkaart, bewijsregels en beslisregel maken het oordeel reproduceerbaar (exitcheck week 1.6).'],
  report:['Automatisch opgebouwd uit de opgeslagen testgegevens; voegt geen nieuwe informatie toe.', 'ISO 19011:2018 §6.5|ISACA ITAF 1401', 'De rapportage sluit aantoonbaar aan op het vastgelegde bewijs; overschrijffouten worden voorkomen.'],
  sources:['Eigen registratie van geraadpleegde normen, methodiekbronnen en door de auditee aangeleverde bewijsstukken.', 'ISO 19011:2018 §6.4.7|ISACA ITAF 1205|Forward week 1.5 (drie bronsoorten)', 'Elk oordeel moet herleidbaar zijn naar een identificeerbare bron met vindplaats, herkomst en betrouwbaarheid.'],
  purity:['Vergelijking van de normstructuren van ISO 27001, NOREA PCF, ISO 31000 en ISO 19011.', 'NEN-EN-ISO/IEC 27001:2023 H4–10 & bijlage A|NOREA PCF 3.0 bijlage 3|ISO 31000:2018|ISO 19011:2018', 'Voorkomt dat methodiek- of managementsysteemeisen als operationele control worden getoetst.'],
  catalog:['Titels overgenomen uit NEN-EN-ISO/IEC 27001:2023 tabel A.1, ISO/IEC 27002:2022 bijlage B en NOREA PCF 3.0 deel 2 (onderwijslicentie).', 'ISO/IEC 27001:2022 tabel A.1|ISO/IEC 27002:2022 bijlage B|NOREA PCF 3.0 deel 2', 'Een gecontroleerde keuzelijst voorkomt tikfouten en maakt normenmapping mogelijk.'],
  snapshots:['Functionele eis uit de herstelproef (week 4); herstelpunten worden lokaal in de browser bewaard.', 'ISO/IEC 27001:2022 A.8.13|ISO 19011:2018 §6.6|Forward week 4', 'Auditdocumentatie moet bewaard en herstelbaar zijn; een herstelpunt bewijst dat gegevens niet verloren gaan.'],
- dossier:['Registraties uit het auditformulier (scherm 2), het audit charter en de opdrachtbrief.', 'ISO 19011:2018 §6.2 & §6.3|ISACA ITAF 1001 & 1203|CISA 28th §1.1.5', 'Geeft per audit het mandaat, de afspraken en de voortgang weer; basis voor het auditprogramma.'],
- evidence:['Bewijsstukken die per control zijn toegevoegd (scherm 6, kaart E) of in het bronregister zijn vastgelegd; bijlagen staan lokaal op deze computer (datamap «bijlagen») met een SHA-256-vingerafdruk.', 'ISO 19011:2018 §6.4.7|ISO/IEC 27007:2022 §6.3.4.2 & bijlage A.2.1|CISA 28th §1.7 & §1.9.4|ISACA ITAF 1205', 'Eén overzicht van al het bewijs: wat is verkregen, van wie, hoe betrouwbaar, bij welke control en of het een oordeel onderbouwt.'],
+ dossier:['Registraties uit het auditformulier (scherm Auditdossier), het audit charter en de opdrachtbrief.', 'ISO 19011:2018 §6.2 & §6.3|ISACA ITAF 1001 & 1203|CISA 28th §1.1.5', 'Geeft per audit het mandaat, de afspraken en de voortgang weer; basis voor het auditprogramma.'],
+ evidence:['Bewijsstukken die per control zijn toegevoegd (scherm Controls & tests, kaart E) of in het bronregister zijn vastgelegd; bijlagen staan lokaal op deze computer (datamap «bijlagen») met een SHA-256-vingerafdruk.', 'ISO 19011:2018 §6.4.7|ISO/IEC 27007:2022 §6.3.4.2 & bijlage A.2.1|CISA 28th §1.7 & §1.9.4|ISACA ITAF 1205', 'Eén overzicht van al het bewijs: wat is verkregen, van wie, hoe betrouwbaar, bij welke control en of het een oordeel onderbouwt.'],
  ctlev:['Door de auditor verkregen bewijsstukken van de auditee, met bijlage, herkomst en betrouwbaarheid; gekoppeld aan deze control.', 'ISO 19011:2018 §6.4.7|ISO/IEC 27007:2022 §6.4.7.2 & bijlage A.2.1|CISA 28th §1.7 (betrouwbaarheid van bewijs)', 'Alleen verifieerbaar en vastgelegd bewijs kan een oordeel dragen; de vingerafdruk (hash) toont dat de bijlage niet is gewijzigd.'],
  oordeel:['Eigen beoordeling van de auditor op basis van het gekoppelde bewijs, de beslisregels (sectie C) en de goedkeuringstoets van de app.', 'ISO 19011:2018 §6.4.8–§6.4.9|NEN-praktijkgids ISO 19011 §7.6|CISA 28th §1.6–§1.7|Forward week 1.5 (begrensd oordeel) & 1.6 (beslisregel)|ISO/IEC 27007:2022 §6.4.5.2', 'Een oordeel is pas verdedigbaar als vooraf is vastgelegd wanneer een control effectief is, het bewijs voldoende en geschikt is, en de onderbouwing herleidbaar is; anders volgt aanvullend toetsen.'],
  trail:['Automatisch vastgelegd door de app bij elke aanmaak, wijziging, verwijdering, import en herstel.', 'ISO/IEC 27001:2022 A.8.15 & §7.5.3|ISACA ITAF 1204', 'Laat zien wie wat wanneer wijzigde; borgt de integriteit en reviewbaarheid van het dossier.'],
@@ -7850,13 +7850,12 @@ MAN.push({id:'gebruik', t:'Handleiding', i:'📘', secs:[
   <li><b>Zoeken:</b> <kbd>Ctrl</kbd>+<kbd>K</kbd> zoekt in risico's, controls, tests, bewijs en bevindingen.</li></ol>`],
  ['De schermen in volgorde van de audit', () => `<table class="mtab"><tr><th>Scherm</th><th>Waarvoor</th><th>Wat je er doet</th><th></th></tr>${[
    ['welcome', 'Overzicht', 'Stand van zaken', 'Zie wat er nog moet gebeuren, met de voortgangskaart richting het eindassessment (20 controlontwerpen, onderzochte controls, methoden, bevindingen).'],
-   ['form', 'Auditformulier', 'Opdracht en planning', 'Leg aanleiding, doel, scope, toetsingskader (normenkader), onderzochte periode, auditrisico en materialiteit vast. Hier staan ook opdrachtbrief, auditcharter en auditplan.'],
-   ['dossier', 'Auditdossier', 'Het ene dossier van de organisatie', 'Bekijk de stand van het auditdossier, van auditformulier tot archivering, en sluit de audit af.'],
+   ['dossier', 'Auditdossier', 'Opdracht, planning en afsluiten', 'Bovenaan de stand van het dossier, van auditformulier tot archivering. Tabblad <i>Auditformulier</i>: aanleiding, doel, scope, toetsingskader (normenkader), onderzochte periode, auditrisico en materialiteit. Tabblad <i>Opdrachtbrief & plan</i>: opdrachtbrief, auditplan en (alleen bij een interne auditfunctie) het audit charter. Tabblad <i>Afsluiten & archiveren</i>: de afsluitchecklist.'],
    ['gov', 'Governance & beleid', 'Context van de auditee', 'Leg de governance-situatie en het beleid van de auditee vast (wat bestaat, wat ontbreekt).'],
    ['risks', "Risico's", 'Risicoanalyse', 'Beschrijf per risico gebeurtenis, gevolg, kans en impact (5 × 5), de bestaande beheersing en de behandeling met de voorgenomen Annex A-maatregelen.'],
    ['controls', 'Controls & tests', 'Auditwerk', 'Werk per control vier stappen af: 1 Plannen, 2 Uitvoeren, 3 Oordeel & bevinding, 4 Review. Informatievragen, antwoorden en gesprekken leg je hier ook vast.'],
    ['library', 'Bronnen, bewijs & normen', 'Bewijs en normen', 'Het bronregister (normbronnen, methodiekbronnen, bewijsbronnen), het bewijsoverzicht, het normenkader en de kruisverwijzingen naar BIO2, Cbw en ADR ITGC, met de export van de normenmapping.'],
-   ['concl', 'Eindoordeel', 'Conclusie van de audit', 'Het totaaloordeel over de audit en het sluitingsgesprek.'],
+   ['concl', 'Auditoordeel', 'Conclusie van de audit', 'Het totaaloordeel over de audit en het sluitingsgesprek.'],
    ['chain', 'Auditketen', 'Navolgbaarheid', 'Laat per norm zien welk risico, welke control, welk bewijs, welke bevinding en welke opvolging erbij horen.'],
    ['report', 'Rapportage & afdrukken', 'Rapport', 'Maak een management-, bevindingen- of opvolgingsrapport uit de dossiergegevens. Afdrukken, PDF of Word.'],
    ['trail', 'Audit trail', 'Wie deed wat', 'Elke wijziging met tijd, gebruiker en een hashketen die laat zien of er achteraf iets is veranderd.'],
@@ -8626,6 +8625,103 @@ function upd781() { if (!DB || DB.upd781) return; const done = [], now = new Dat
   if (done.length) setTimeout(() => { try { toast(`Update 7.8.1: ${done.length} wijziging(en) uit de review doorgevoerd (o.a. risicoregister en CTL-019). Herstelpunt gemaakt.`); render(); } catch (e) {} }, 2600); }
 upd781();
 { const l0 = load; load = function () { l0(); upd781(); }; }
+
+/* ===== 7.8.2 — Auditformulier en Auditdossier op één scherm (drie tabbladen) =====
+   Eén organisatie = één audit = één auditdossier. Het auditformulier is de opdracht van dat dossier en heeft geen eigen menu-item meer.
+   Scherm «Auditdossier»: bovenaan de stand van de acht dossieronderdelen (klikbaar), daaronder drie tabbladen:
+   1 Auditformulier (S.tab 'form', ongewijzigd formulier), 2 Opdrachtbrief & plan (charter/mandaat, opdrachtbrief, auditplan), 3 Afsluiten & archiveren.
+   Geen datamigratie: alleen de schermindeling verandert. */
+{ const i = TABS.findIndex(t => t[0] === 'form'); if (i >= 0) TABS.splice(i, 1); TABS.forEach((t, n) => { t[2] = String(n + 1); }); }
+const DOS_SUBS = [['form', 'Auditformulier', 'file'], ['docs', 'Opdrachtbrief & plan', 'mail'], ['close', 'Afsluiten & archiveren', 'lock']];
+const dosSub = () => S.tab === 'form' ? 'form' : ['docs', 'close'].includes(S.dosSub) ? S.dosSub : 'docs';
+/* welk tabblad of scherm hoort bij een onderdeel uit de dossierstand */
+const dosStepGo = t => /^Auditformulier/.test(t) ? {sub:'form'} : /^(Opdrachtbrief|Auditplan)/.test(t) ? {sub:'docs'} : /^Afsluiten/.test(t) ? {sub:'close'}
+  : /^Werkprogramma/.test(t) ? {tab:'controls', cv:'list'} : /^Bevinding/.test(t) ? {tab:'controls', cv:'find'} : /oordeel/i.test(t) ? {tab:'concl'} : /^Rapport/.test(t) ? {tab:'report'} : {sub:'docs'};
+const dosPlain = d => { const x = document.createElement('div'); x.innerHTML = String(d || '').split('<details')[0]; return x.textContent.replace(/\s+/g, ' ').trim(); };
+function dosStrip(a) {
+  const L = dosSteps(a), cur = dosSub();
+  const cl = closeList(a), bad = cl.B.filter(x => !x.ok).length;
+  return `<div class="dstrip" role="list" aria-label="Stand van het auditdossier">${L.map(([t, st, d], n) => { const g = dosStepGo(t), txt = g.sub === 'close' && !a.closed ? `${cl.B.length - bad} van ${cl.B.length} verplichte punten in orde` : dosPlain(d) || 'nog niet';
+    return `<button type="button" role="listitem" class="dsi ${st || 'no'}${g.sub && g.sub === cur ? ' cur' : ''}" data-act="dos-jump" data-n="${n}" title="${esc(t)}: ${esc(txt)}${g.sub ? '' : ' (opent het scherm)'}"><span class="dn">${st === 'ok' ? '✓' : n + 1}</span><span class="dl"><b>${esc(t.replace(' (controls)', ''))}</b><small>${esc(txt)}</small></span></button>`; }).join('')}</div>`;
+}
+function dosHead(right) {
+  const c = company(), a = oneAudit(), cur = dosSub();
+  const p = a ? `Het auditdossier van ${esc(c.name || '')}: de opdracht (auditformulier), opdrachtbrief en plan, de stand van het werk en het afsluiten, op één plek (CISA 28e §1.9.4).`
+    : `Nog geen auditdossier voor ${esc(c.name || 'deze organisatie')}. Vul het auditformulier in en sla het op; daarmee start het dossier.`;
+  const meta = a ? `<div class="xs dmeta"><b>${esc(a.id)}</b> · ${esc(a.title || '')}${a.closed ? ' <span class="pill gr">Gearchiveerd</span>' : ''}<br>Opdrachtgever: ${esc(a.client || '–')} • ${esc(a.type || '')} • Periode ${fmtD(a.periodFrom)} – ${fmtD(a.periodTo)}${typeof accessLine === 'function' ? accessLine(a) : ''}</div>` : '';
+  return `<div class="pagehead"><div><h1>Auditdossier</h1><p>${p}</p></div><div class="row">${right || ''}</div></div>${meta}${a ? dosStrip(a) : ''}
+   <div class="subnav dsub">${DOS_SUBS.map(([k, l, i]) => `<button type="button" data-act="dos-sub" data-sub="${k}" class="${cur === k ? 'active' : ''}">${ic(i, 14)} ${esc(l)}</button>`).join('')}</div>`;
+}
+ACT['dos-sub'] = function ({sub}) { if (sub === 'form') { S.dosSub = 'form'; return ACT.tab({tab:'form'}); } S.dosSub = sub; ACT.tab({tab:'dossier'}); };
+ACT['dos-jump'] = function ({n}) { const a = oneAudit(); if (!a) return; const s = dosSteps(a)[+n]; if (!s) return; const g = dosStepGo(s[0]);
+  if (g.sub) return ACT['dos-sub']({sub:g.sub}); ACT['dos-go']({tab:g.tab, cv:g.cv}); };
+/* menu-item «Auditdossier» opent het laatst gebruikte tabblad (standaard het auditformulier) */
+{ const t0 = ACT.tab; ACT.tab = function (ds, ...x) { if (ds && ds.tab === 'dossier' && !['docs', 'close'].includes(S.dosSub)) ds = {...ds, tab:'form'};
+  if (ds && ds.tab === 'form') S.dosSub = 'form'; return t0.call(this, ds, ...x); }; }
+{ const ac = ACT['audit-close']; ACT['audit-close'] = function (ds) { S.dosSub = 'close'; return ac.call(this, ds); }; }
+/* afsluitchecklist: dezelfde naam als in het menu (Auditoordeel) */
+{ const c0 = closeList; closeList = function (a) { const r = c0(a); [...r.B, ...r.O].forEach(x => { x.t = String(x.t || '').replace(/^Eindoordeel /, 'Auditoordeel '); if (x.lbl === 'Eindoordeel') x.lbl = 'Auditoordeel'; }); return r; }; }
+
+/* tabblad 1: het auditformulier, onder de kop van het dossier; opdrachtbrief, charter en plan staan op tabblad 2 */
+{ const f0 = VIEWS.form; VIEWS.form = function () { let h = f0(), right = '', sub = '';
+  h = h.replace(/<div class="pagehead"><div><h1>([\s\S]*?)<\/h1><p>([\s\S]*?)<\/p><\/div><div class="row">([\s\S]*?)<\/div><\/div>/, (m, t, p, r) => { right = r; sub = `${t.replace(/<[^>]+>/g, '')}${p ? ' · ' + p : ''}`; return ''; });
+  h = h.replace(/<div class="note sm" style="margin-bottom:12px"><b>Eén organisatie = één auditdossier\.<\/b>[\s\S]*?<\/div>/, '');
+  h = h.replace('<div id="doc-charter"></div><div id="doc-eng"></div><div id="doc-plan"></div>', '');
+  return dosHead(right) + (sub ? `<p class="xs mu" style="margin:.2rem 0 .7rem">${sub}</p>` : '') + h; }; }
+
+/* tabbladen 2 en 3 */
+VIEWS.dossier = function () {
+  const c = company(), a = oneAudit(), sub = dosSub(), ext = extFn(c);
+  if (a && !S.draft) S.formId = a.id;
+  if (!a) return dosHead() + card({t:'Nog geen auditdossier', i:'📋', body:`<p class="sm">Opdrachtbrief, auditplan en afsluiten horen bij het ene auditdossier van ${esc(c.name || 'deze organisatie')}. Vul eerst het auditformulier in en sla het op.</p>${canEdit('audit', {}) ? btn('dos-sub', '✏️ Naar het auditformulier', {sub:'form'}, 'sm pr') : ''}`});
+  if (sub === 'docs') {
+    const merged = (a.mergedAudits || []).length ? `<div class="note xs" style="margin-bottom:12px">Samengevoegd in dit dossier (één auditdossier per organisatie): ${a.mergedAudits.map(o => `${esc(o.id)} «${esc(trunc(o.title || '', 50))}» op ${fmtTs(o.mergedAt)}`).join('; ')}. Het oorspronkelijke formulier is bewaard; de verplaatsingen staan in de audit trail.</div>` : '';
+    const ids = ext ? ['eng', 'plan', 'charter'] : ['charter', 'eng', 'plan'];
+    return dosHead() + merged + `<p class="xs mu" style="margin:.2rem 0 .7rem">Doel, scope, criteria en periode komen uit het auditformulier; hier leg je de afspraken met de opdrachtgever en de uitvoering vast.${ext ? ' Als externe auditor heb je geen audit charter: het mandaat staat in de opdrachtbrief.' : ''}</p>` + ids.map(k => `<div id="doc-${k}"></div>`).join('');
+  }
+  const L = dosSteps(a), last = L[L.length - 1] || [], done = !!a.closed;
+  const body = done ? `<div class="box row between"><div class="sm"><b>Gearchiveerd</b> ${esc(dosPlain(last[2]))}</div><div class="row">${last[3] || ''}</div></div>`
+    : `<p class="sm" style="margin:0 0 .5rem">Sluit de audit af als het rapport definitief is. Daarna is het hele dossier alleen-lezen; alleen de teamleider kan het heropenen (wordt gelogd).${a.eng?.retention ? ` Bewaren: ${esc(a.eng.retention)}.` : ''}</p>` + closeChk(a).replace(/<details class="closechk"([^>]*?)>/, (m, x) => / open\b/.test(x) ? m : `<details class="closechk"${x} open>`);
+  const del = !done && typeof audDelOk === 'function' && audDelOk(a) && canAuditEdit(a.id) ? `<details class="xs" style="margin-top:.8rem"><summary class="mu">Meer</summary><div class="row" style="margin-top:.4rem">${btn('del', '🗑️ Auditdossier verwijderen', {ent:'audit', id:a.id}, 'sm er w')}<span class="mu">Kan alleen zolang er nog geen testwerk, bewijs, oordeel of bevinding in zit.</span></div></details>` : '';
+  return dosHead() + card({t:'Afsluiten & archiveren', i:done ? '🔒' : '📦', right:done ? '<span class="pill gr">Gearchiveerd</span>' : '', body:body + del, src:SRC.dossier})
+    + `<div class="note row between"><span class="sm">${ic('history', 14)} Wie wat wanneer wijzigde staat in de <b>Audit trail</b>; herstelpunten en eerdere versies in <b>Versies & herstel</b>.</span><span class="row">${btn('tab', 'Audit trail', {tab:'trail'}, 'sm')}${btn('tab', 'Versies & herstel', {tab:'versions'}, 'sm')}</span></div>`;
+};
+
+/* na het tekenen: kaarten op tabblad 2 vullen, menu en kop goed zetten */
+{ const r0 = render; render = function () { const r = r0.apply(this, arguments);
+  try { if (!S.company || !$('#nav')) return r;
+    const onDos = S.tab === 'form' || S.tab === 'dossier', t = TABS.find(x => x[0] === 'dossier');
+    if (onDos) { $$('#nav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'dossier'));
+      const l = (DOS_SUBS.find(s => s[0] === dosSub()) || [])[1];
+      if (t) $('#hdr-title').innerHTML = `${esc(company().name || '')}<span class="sep">/</span><b>${esc(t[2] + '. ' + t[3])}</b>${l ? `<span class="sep">/</span>${esc(l)}` : ''}`; }
+    if (S.tab === 'dossier' && dosSub() === 'docs' && $('#doc-eng')) {
+      const c = company(), a = oneAudit(); renderDocCards();
+      const ttl = {charter:'Audit charter (mandaat van de auditfunctie)', eng:'Opdrachtbrief (engagement letter)', plan:'Auditplan (uitvoering, planning en kwaliteitsbewaking)'};
+      Object.keys(ttl).forEach(k => { const el = $('#doc-' + k); if (!el) return; const h2 = el.querySelector('.card-header h2'); if (h2) h2.innerHTML = h2.innerHTML.replace(/\d+\.\s[^<]*$/, ttl[k]);
+        const acts = el.querySelector('.box > .row'); if (!acts) return;
+        if (k === 'charter') { const ed = typeof editAllowed !== 'function' || editAllowed({ent:'charter', id:c.id});
+          acts.innerHTML = c.charter ? btn('view', '👁️ Inzien', {ent:'charter', id:c.id}) + (ed && !extFn(c) ? btn('edit', '✏️ Bewerken', {ent:'charter', id:c.id}, 'sm w') : '') : !extFn(c) && ed ? btn('edit', '➕ Vastleggen', {ent:'charter', id:c.id}, 'sm pr w') : ''; }
+        else if (a) acts.innerHTML = dosDocActs(k, a.id, a[k]); });
+      const sm = $('#doc-charter .box .sm'); if (sm) sm.innerHTML = sm.innerHTML.replace(/ Je beheert het (?:op het scherm )?(?:in het )?Auditdossier\./, '');
+      if (extFn(c) && c.charter && sm) sm.insertAdjacentHTML('beforeend', '<div class="xs mu" style="margin-top:.25rem">Een eerder vastgelegd charter is bewaard en blijft in te zien.</div>'); }
+  } catch (e) { console.warn(e); }
+  return r; }; }
+/* «Verder waar je was» bij het inloggen: het auditformulier heet nu Auditdossier */
+{ const rc = renderCompanies; renderCompanies = function () { rc(); const el = $('#resume'); try { const last = store.get(LAST);
+  if (el && last && last.tab === 'form') { const b = el.querySelector('.sm b'); if (b && b.nextSibling) b.nextSibling.textContent = ' · Auditdossier › Auditformulier '; } } catch (e) {} }; }
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.dmeta{margin:-.2rem 0 .6rem;color:var(--mu);line-height:1.5}
+.dstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px;margin:.2rem 0 .7rem}
+.dsi{display:flex;gap:.45rem;align-items:flex-start;text-align:left;background:var(--card,#fff);border:1px solid var(--ln2);border-radius:10px;padding:.45rem .55rem;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.dsi:hover{border-color:var(--br)}.dsi.cur{box-shadow:inset 0 -2px 0 var(--br)}
+.dsi .dn{flex:none;display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;font-size:.68rem;font-weight:600;background:var(--ln2);color:var(--mu)}
+.dsi.on .dn{background:#fef0c7;color:#93370d}.dsi.ok .dn{background:#17b26a;color:#fff}
+.dsi .dl{display:flex;flex-direction:column;min-width:0}.dsi .dl b{font-size:.76rem;line-height:1.25}
+.dsi .dl small{font-size:.68rem;color:var(--mu);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.subnav.dsub{margin-bottom:14px}
+@media print{.dstrip,.subnav.dsub{display:none}}
+</style>`);
 </script>
 </body>
 </html>
