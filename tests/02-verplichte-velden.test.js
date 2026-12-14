@@ -49,3 +49,17 @@ test('elk veld met een ⓘ heeft een reden en een bron', async () => {
     assert.deepStrictEqual(bad, []);
   } finally { await browser.close(); }
 });
+
+test('review van de testprocedure sluit «Plannen» af (voorstel 2)', async () => {
+  const { browser, page } = await openApp();
+  try {
+    const has = await page.evaluate(() => RULES.some(r => (r[2]?.req || []).includes('designReviewer') && r[0] === 'control' && !r[1]({})));
+    if (!has) return; // voorstel 2 niet opgenomen
+    const d = await erbij(page, {});
+    for (const k of ['designReviewer', 'designReviewDate', 'designReviewRes']) assert.ok(d[1].includes(k), `${k} verplicht bij «Plannen afgerond»`);
+    const blok = await page.evaluate(() => check('control', { id: 'X', status: 'Plannen afgerond', designReviewRes: VOC.designRev[2] }).errs.some(e => /Niet akkoord/.test(e)));
+    assert.ok(blok, '«Niet akkoord» houdt «Plannen afgerond» tegen');
+    const vrij = await page.evaluate(() => check('control', { id: 'X', status: 'Niet gestart', designReviewRes: VOC.designRev[2] }).errs.some(e => /Niet akkoord/.test(e)));
+    assert.ok(!vrij, 'bij «Niet gestart» mag «Niet akkoord» gewoon');
+  } finally { await browser.close(); }
+});
