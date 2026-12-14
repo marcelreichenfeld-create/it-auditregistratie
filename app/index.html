@@ -7964,7 +7964,7 @@ function demoData() {
   const others = (DB.users || []).filter(u => u.active !== false && u.name !== S.user && u.username !== S.user && (typeof SIGN_ROLES !== 'undefined' ? SIGN_ROLES : ['reviewer', 'manager', 'teamlead']).includes(u.role) && (u.role === 'teamlead' || (u.orgs || []).includes(S.company)));
   const tv = typeof trailVerify === 'function' ? trailVerify() : null;
   /* voorbeeldketen: de control die het verst is, bij voorkeur met een bevinding */
-  const score = c => st(c) * 10 + (fs.some(f => f.ctlId === c.id) ? 5 : 0) + ((c.evidence || []).length ? 2 : 0);
+  const score = c => st(c) * 10 + (fs.some(f => f.ctlId === c.id) ? 5 : 0) + ((c.evidence || []).length ? 2 : 0) - (negNoF.includes(c) ? 8 : 0);
   const ex = [...cs].sort((a, b) => score(b) - score(a))[0];
   return {as, cs, rs, fs, src, got, st, crit, neg, negNoF, others, tv, ex};
 }
@@ -7988,7 +7988,7 @@ function demoView() {
   const D = demoData(), steps = demoSteps(D);
   const exRow = D.ex ? (() => { const c = D.ex, r = DB.risks.find(x => x.id === c.riskId), f = DB.findings.filter(x => x.ctlId === c.id), ev = (c.evidence || []).slice(0, 3);
     const v = (ent, id) => id ? btn('view', id, {ent, id}, 'sm ghost') : '<span class="xs mu">–</span>';
-    return `<div class="demochain">${[['Norm', (c.annex || []).slice(0, 2).map(id => `<span class="pill">${esc(id)}</span>`).join(' ') || '–'], ['Risico', v('risk', r?.id)], ['Control', v('control', c.id)], ['Bewijs', ev.map(id => v('source', id)).join(' ') || '–'], ['Bevinding', f.map(x => v('finding', x.id)).join(' ') || '<span class="xs mu">geen</span>'], ['Status', `<span class="xs">${esc(c.status || '')} · ${esc(c.oordeel || '')}</span>`]].map(([l, h]) => `<div><span class="xs mu">${l}</span><div>${h}</div></div>`).join('<i>→</i>')}</div>`; })() : '<p class="sm mu">Nog geen controls bij deze audit.</p>';
+    return `<div class="demochain">${[['Norm', (c.annex || []).slice(0, 2).map(id => `<span class="pill">${esc(id)}</span>`).join(' ') || '–'], ['Risico', v('risk', r?.id)], ['Control', v('control', c.id)], ['Bewijs', ev.map(id => v('source', id)).join(' ') || '–'], ['Bevinding', f.map(x => v('finding', x.id)).join(' ') || (NEG.includes(c.oordeel) ? '<span class="pill wa" title="Bij een negatief oordeel hoort een bevinding (criterium, situatie, oorzaak, gevolg).">! nog vastleggen</span>' : '<span class="xs mu">geen</span>')], ['Status', `<span class="xs">${esc(c.status || '')} · ${esc(c.oordeel || '')}</span>`]].map(([l, h]) => `<div><span class="xs mu">${l}</span><div>${h}</div></div>`).join('<i>→</i>')}</div>`; })() : '<p class="sm mu">Nog geen controls bij deze audit.</p>';
   const prep = [['De nieuwste versie staat erop (zie linksonder in de zijbalk).', true], ['Maak vlak voor de demo een back-up (Bestand › Back-up nu maken).', true],
     [`Er is een tweede account met reviewrechten (${D.others.length ? D.others.map(u => esc(u.name || u.username)).join(', ') : 'nog geen'}).`, D.others.length > 0], ['Er is minstens één control in elke stap, zodat je de hele flow kunt laten zien.', [0, 1, 2, 3, 4, 5].filter(i => D.cs.some(c => D.st(c) === i)).length >= 4],
     ['Je kunt de ontwerpkeuzes en het gegevensmodel uitleggen (Handleiding › Werking & ontwerpkeuzes).', true]];
