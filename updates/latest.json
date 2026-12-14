@@ -1,8 +1,8 @@
 {
- "version": "7.5.1",
+ "version": "7.5.2",
  "url": "index.html",
- "sha256": "2282632715464d91f51fbbc11dd97c396d4258bdfd30ed9abdeb36de6d440eea",
- "notes": "Plannen afgerond = plan compleet: beslisregels, benodigd bewijs, methodevelden en steekproefopzet zijn dan verplicht.",
+ "sha256": "ef33d95f6d47e9618f04cec75c7aee97bba93cc070491269f210d455f6850e09",
+ "notes": "20 controlontwerpen (concept 14-12) verwerkt in het Forward-dossier: bestaande controls alleen aangevuld (lege velden), 8 nieuwe controls; vooraf automatisch herstelpunt.",
  "minShell": "7.1.0",
- "date": "2026-12-13T22:54:55.363Z"
+ "date": "2026-12-14T09:40:38.271Z"
 }
