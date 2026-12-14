@@ -1,8 +1,8 @@
 {
- "version": "7.8.0",
+ "version": "7.8.1",
  "url": "index.html",
- "sha256": "d20d1507b091eaccc2d76ad62de5bb7cb3c2b967073a610684d7d1d953091a07",
- "notes": "Eén auditdossier per organisatie (feedback docent): geen keuzelijst met audits meer, geen tweede auditformulier of her-audit; scherm heet weer «Auditdossier». Meerdere audits bij één organisatie worden eenmalig samengevoegd (herstelpunt vooraf, audit trail).",
+ "sha256": "d05eb8dff2d413b8e910c448c30b5938efe9cec83354d3ffddcd493bb6af08af",
+ "notes": "Review overige pagina's: één bewijstelling, overzicht opgeschoond (4 delen weg, één actielijst), auditformulier met reviewer en VvT, auditoordeel, governance-gaps gekoppeld, ISMS n.v.t., risicomatrix inherent/rest. Risicoregister en CTL-019 bijgewerkt volgens de review; auditor extern (herstelpunt vooraf).",
  "minShell": "7.1.0",
- "date": "2026-12-14T14:01:19.563Z"
+ "date": "2026-12-14T14:17:08.685Z"
 }
