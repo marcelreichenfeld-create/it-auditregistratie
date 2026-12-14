@@ -38,12 +38,12 @@ test('migratie 7.8.1: risicoregister, splitsing RSK-004, CTL-019 op bijlage A1, 
       return { flag: !!DB.upd781, r2: R('RSK-002').inhI, r7: [R('RSK-007').inhI, R('RSK-007').resP, R('RSK-007').resI], r6: R('RSK-006').owner,
         prop: DB.risks.filter(x => x.auditId === 'AUD-001').every(x => !x.proposed || /^Geen voornemen/.test(x.proposed)), rec1: R('RSK-001').recIdea || '',
         split: DB.risks.filter(x => x.splitFrom === 'RSK-004').length, c19: [c19.oordeel, c19.concO, (c19.oordeelEv || []).some(id => /Bijlage A1/.test(DB.sources.find(s => s.id === id)?.title || ''))],
-        kevin: company().profile.stake.some(s => /Okonkwo/.test(s[0])), cbw: company().cbwEmp };
+        kevin: company().profile.stake.some(s => /Okonkwo/.test(s[0])), cbw: company().cbwEmp, ext: extFn(company()), scope1: !check('audit', {...cAudits()[0], scopeIn:'Eén onderdeel'}).errs.some(e => /scope-in/i.test(e)) };
     });
     assert.ok(r.flag); assert.strictEqual(r.r2, 4); assert.deepStrictEqual(r.r7, [4, 4, 3]);
     assert.match(r.r6, /Aisha Mahmoud/); assert.ok(r.prop, 'voorgenomen maatregel = auditee'); assert.match(r.rec1, /IAM/);
     assert.strictEqual(r.split, 1); assert.deepStrictEqual(r.c19, ['Niet effectief', 'Niet effectief', true]);
-    assert.ok(r.kevin); assert.strictEqual(r.cbw, 180);
+    assert.ok(r.kevin); assert.strictEqual(r.cbw, 180); assert.ok(r.ext, 'auditor extern'); assert.ok(r.scope1, 'één scope-onderdeel is genoeg');
     const again = await page.evaluate(() => { const n = DB.risks.length; DB.upd781 = 0; upd781(); return DB.risks.length - n; });
     assert.strictEqual(again, 0, 'tweede keer: niets dubbel');
     assert.deepStrictEqual(errors, []);

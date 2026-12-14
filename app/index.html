@@ -631,7 +631,7 @@ const F = {
    ['goal','Auditdoelstelling','a',{req:1,span:1}]]},
   {t:'7. Auditobject & scope',id:'a-scope',i:'🔍',p:'Reikwijdte',src:['Casusdossier §4, Bijlage A10 en risicoprioritering Forward-casus.','CISA 28e fig. 1.12 stap 1 en 3 (p. 54)|ISO 19011:2018 §5.2.2|ISACA ITAF 1201','Het auditobject is het onderwerp; de scope begrenst welke systemen, onderdelen en uitsluitingen daarbinnen vallen.'],f:[
    ['object','Auditobject: welke systemen en processen onderzoek je?','t',{req:1,span:1}],
-   ['scopeIn','Scope-in (één onderdeel per regel, minimaal 2)','a',{req:1}],['scopeOut','Scope-uit','a'],['scopeOutWhy','Motivering scope-uit','a',{span:1}],
+   ['scopeIn','Scope-in (één onderdeel per regel)','a',{req:1}],['scopeOut','Scope-uit','a'],['scopeOutWhy','Motivering scope-uit','a',{span:1}],
    ['scopeWhy','Onderbouwing van de scope (uitlegvraag)','a',{span:1,ph:'Deze scope past bij mijn doel omdat …; mijn bron is …; daarom moet ik later … onderzoeken.',h:'Forward week 2-3 slide 9: een losse bronnenlijst achteraan is onvoldoende'}],
    ['scopeSrc','Bron-ID\'s bij deze scopekeuze (casus, documenten van de auditee, normen)','p',{from:'srcscope',span:1,h:'lesmateriaal over methodiek of een gastcollege is geen bron voor de scope'}],['scopeAgree','Status scope-afspraak','s',{o:'agree',h:'week 2-3: markeer eigen voorstellen; claim geen akkoord dat er niet is'}]]},
   {t:'8. Toetsingskader (auditcriteria)',id:'a-crit',i:'📏',p:'Normenkader',src:['Modulewijzer & beveiligingsnormen.','ISO 19011:2018 §5.2.3|ISO/IEC 27007:2022 §5.5.2.2|ISACA ITAF 1008','Zonder objectief normenkader kan geen oordeel over conformiteit worden geveld.'],f:[
@@ -1036,7 +1036,7 @@ const evStrength = s => !s || !s.btype && !s.reliab ? '' : s.reliab === 'Mondeli
 const EV_STR_TXT = {sterk:'Sterk: systeemexport of eigen waarneming', middel:'Middel: document van de klant of rapport van een derde', zwak:'Zwak: mondelinge toelichting — alleen als aanvulling'};
 const CHECKS = [
  ['audit', d => !d.periodFrom || !d.periodTo || d.periodFrom <= d.periodTo, 'De startdatum van de periode ligt na de einddatum.'],
- ['audit', d => lines(d.scopeIn) >= 2, 'Scope-in moet minimaal 2 onderdelen bevatten (één per regel).'],
+ ['audit', d => lines(d.scopeIn) >= 1, 'Vul minimaal één scope-in-onderdeel in (één per regel).'],
  ['audit', d => !(d.type || '').includes('ISMS') || (d.criteria || []).some(n => NORM[n]?.type === 'MS'), 'Een interne ISMS-audit vereist minimaal één eis uit ISO 27001 H4–10 in het toetsingskader.'],
  ['audit', d => (d.criteria || []).some(n => ['AC','PCF','MS'].includes(NORM[n]?.type)), 'Het toetsingskader bevat alleen wetgeving; voeg normatieve criteria toe (Annex A, H4–10 of PCF).'],
  ['risk', d => !/\b(A\.\d|ISO|implementeer|invoeren van)\b/i.test(d.event || ''), 'De gebeurtenis lijkt een maatregel te beschrijven. Beschrijf wat er mis kan gaan.', 'warn'],
@@ -1876,7 +1876,7 @@ const VIEWS = {
   /* auditketen: per stap wat er staat */
   const steps = [
    ['Mandaat & plan', (c.charter || (typeof extFn === 'function' && extFn(c))) && a?.eng && a?.plan ? 'ok' : c.charter || a?.eng || a?.plan ? 'on' : '', `${c.charter ? 'charter ✓' : typeof extFn === 'function' && extFn(c) ? 'charter n.v.t.' : 'charter –'} · ${a?.eng ? (a.eng.signedBy ? 'brief getekend ✓' : 'brief vastgelegd, niet getekend') : 'brief –'} · ${a?.plan ? 'plan ✓' : 'plan –'}`, 'dossier'],
-   ['Doel & scope', a?.goal && lines(a?.scopeIn) >= 2 ? 'ok' : a ? 'on' : '', a ? `${lines(a.scopeIn)} scope-onderdelen` : 'geen audit', 'form'],
+   ['Doel & scope', a?.goal && lines(a?.scopeIn) >= 1 ? 'ok' : a ? 'on' : '', a ? `${lines(a.scopeIn)} scope-onderdelen` : 'geen audit', 'form'],
    ['Risico', risks.length && risks.every(r => r.ownerOk) ? 'ok' : risks.length ? 'on' : '', `${risks.length} · ${risks.filter(r => r.ownerOk).length} eigenaar bevestigd`, 'risks'],
    ['Control', risks.length && risks.every(r => ctls.some(x => x.riskId === r.id)) ? 'ok' : ctls.length ? 'on' : '', `${ctls.length} · ${risks.filter(r => !ctls.some(x => x.riskId === r.id)).length} risico's zonder`, 'controls'],
    ['Test & bewijs', ctls.length && ctls.every(x => (x.evidence || []).length) ? 'ok' : tests.length || ctls.some(x => (x.evidence || []).length) ? 'on' : '', `${ctls.filter(hasTestWork).length} met testwerk · ${new Set(ctls.flatMap(x => x.evidence || [])).size} bewijsstukken gekoppeld`, 'controls'],
@@ -3710,7 +3710,7 @@ function phaseList(a) {
   const req = DB.sources.filter(s => s.kind === 'Bewijsbron' && s.companyId === a.companyId && (s.irl || s.reqDate)), pols = DB.policies.filter(p => p.companyId === a.companyId), V = a.rptVersions || [];
   const st = (done, on) => done ? 'done' : on ? 'on' : '', acc = !!(a.indep && a.accInteg && a.accComp), ex = cs.filter(c => ix(c.status, 'tstatus') >= 4).length, full = fs.filter(f => !check('finding', f).errs.length).length;
   return [
-   [1, 'Acceptatie en opdracht', 'week 0', 'Normenkader', st(acc && !!a.goal && (a.criteria || []).length && lines(a.scopeIn) >= 2 && !!a.eng, true), `${acc ? 'acceptatie ✓' : 'acceptatie open'} · ${a.eng ? (a.eng.signedBy ? 'opdrachtbrief getekend ✓' : 'opdrachtbrief vastgelegd, niet getekend') : 'opdrachtbrief –'}`, 'form-edit', {id:a.id}],
+   [1, 'Acceptatie en opdracht', 'week 0', 'Normenkader', st(acc && !!a.goal && (a.criteria || []).length && lines(a.scopeIn) >= 1 && !!a.eng, true), `${acc ? 'acceptatie ✓' : 'acceptatie open'} · ${a.eng ? (a.eng.signedBy ? 'opdrachtbrief getekend ✓' : 'opdrachtbrief vastgelegd, niet getekend') : 'opdrachtbrief –'}`, 'form-edit', {id:a.id}],
    [2, 'Planning en risico\'s', 'week 1–2', 'Risico → control', st(rs.length && rs.every(r => cs.some(c => c.riskId === r.id)) && !!a.plan && req.length, rs.length || a.plan || req.length), `${rs.length} risico's · ${a.plan ? 'plan ✓' : 'plan –'} · ${req.length} opgevraagd`, 'tab', {tab:'risks'}],
    [3, 'Documentreview', 'week 3', 'Opzet', st(cs.length && cs.every(c => c.concO) && pols.some(p => p.s1 && !p.s1.startsWith('Onbekend')), cs.some(c => c.concO) || pols.length), `${cs.filter(c => c.concO).length}/${cs.length} opzet · ${pols.length} document(en)`, 'tab', {tab:'gov'}],
    [4, 'Uitvoering', 'week 4–5', 'Test en bewijs', st(cs.length && ex === cs.length, cs.some(c => ix(c.status, 'tstatus') >= 3) || ts.length), `${ex}/${cs.length} uitgevoerd · ${cs.filter(hasTestWork).length} met testwerk`, 'tab', {tab:'controls'}],
@@ -8618,6 +8618,10 @@ function upd781() { if (!DB || DB.upd781) return; const done = [], now = new Dat
     c19.oordeelWhy = 'Opzet niet effectief: er is geen door de directie vastgesteld beleid (A.5.1 vraagt beleid dat door het management is goedgekeurd). Het concept zelf (bijlage A1) is het bewijs; bestaan en werking hoeven daarom niet getoetst te worden.';
     c19.resLimit = 'Niet vastgesteld: of de directie het concept na januari 2025 alsnog heeft vastgesteld (vastgestelde versie niet geleverd).';
     c19.updated = now; log('7.8.1 review: opzet niet effectief op basis van bijlage A1 (conceptbeleid, niet vastgesteld)', 'control', c19.id, b, c19); done.push(`${c19.id} oordeel`); }
+  /* rol van de auditor: extern (lesmateriaal week 1: «jullie zijn extern»; casus: geen audit charter). Het mandaat staat in de opdrachtbrief (ITAF 1001: charter of opdrachtbrief). Het charterrecord blijft bewaard. */
+  if (fw && fw.auditFn === 'Interne auditfunctie: mandaat in een audit charter' && fw.charter && fw.charter.approval === 'Goedgekeurd door Raad van Bestuur Forward BV en auditcomité' && !fw.charter.approvedBy) { pre(); const b = clone(fw);
+    fw.auditFn = 'Externe auditor: mandaat per opdracht in de opdrachtbrief of het contract'; fw.auditFnWhy = 'Lesmateriaal week 1 (ISACA 1002): «jullie zijn extern»; de casus kent geen audit charter. Het mandaat, inclusief vrije toegang, staat in de opdrachtbrief (ITAF 1001).';
+    log('7.8.1 review: rol van de auditor extern; mandaat in de opdrachtbrief, charter n.v.t.', 'company', fw.id, b, fw); done.push('auditfunctie Forward extern'); }
   DB.upd781 = {ts:now, aangepast:done}; persist();
   if (done.length) setTimeout(() => { try { toast(`Update 7.8.1: ${done.length} wijziging(en) uit de review doorgevoerd (o.a. risicoregister en CTL-019). Herstelpunt gemaakt.`); render(); } catch (e) {} }, 2600); }
 upd781();
