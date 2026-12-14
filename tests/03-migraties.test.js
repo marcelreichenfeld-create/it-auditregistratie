@@ -25,8 +25,9 @@ test('casusbijlagen worden één keer toegevoegd en nooit dubbel', { skip: false
     const n1 = await page.evaluate(() => DB.sources.length);
     await page.evaluate(() => { DB.updBijl75 = 0; casusBijlagenMigrate(); });
     assert.strictEqual(await page.evaluate(() => DB.sources.length), n1);
-    const st = await page.evaluate(() => DB.sources.filter(s => /bijlage A[13456]\b/i.test(s.locator || '')).map(s => s.bstatus));
-    assert.strictEqual(st.length, 5); assert.ok(st.every(s => s === 'Gepland'), 'status Gepland, geen verzonnen ontvangst');
+    const st = await page.evaluate(() => DB.sources.filter(s => /bijlage A[13456]\b/i.test(s.locator || '')).map(s => ({b:s.bstatus, note:s.recvNote || ''})));
+    /* 7.8.1: bijlage A1 staat in het casusdossier en is daarom «Ontvangen», met een notitie waarom; de rest blijft Gepland */
+    assert.strictEqual(st.length, 5); assert.ok(st.every(s => s.b === 'Gepland' || (s.b === 'Ontvangen' && /casusdossier/.test(s.note))), 'status Gepland, of ontvangen met verwijzing naar het casusdossier; geen verzonnen ontvangst');
   } finally { await browser.close(); }
 });
 

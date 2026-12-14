@@ -2847,12 +2847,12 @@ VIEWS.gov = function () {
   const edit = canCompany(S.company);
   return `<div class="pagehead"><div><h1>Governance & beleid</h1><p>Beleidspiramide met de toets in vier stappen, governance-gaps en functiescheiding: de context waarin de controls werken (CISA 28e §2.2–§2.3).</p></div><div class="row">${edit ? btn('edit', '➕ Beleidsdocument', {ent:'policy'}, 'sm pr w') + btn('edit', '➕ Governance-gap', {ent:'gov'}, 'sm w') : ''}</div></div>
    <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start">`
-   + card({t:'Beleidspiramide', i:'📐', p:`${pols.length} documenten`, body:pols.length ? pyr : `<p class="sm">0 documenten geregistreerd. De piramide kleurt zodra het beleidsregister gevuld is.</p>${edit ? `<div class="row" style="margin-top:.5rem">${btn('gov-model', '✨ Model-inventarisatie laden', {kind:'pol'}, 'sm wa w')}</div>` : ''}`, src:SRC.policies})
+   + card({t:'Beleidspiramide', i:'📐', p:`${pols.length} documenten`, body:pols.length ? pyr : `<p class="sm">0 documenten geregistreerd. De piramide kleurt zodra het beleidsregister gevuld is; laad de model-inventarisatie hiernaast of voeg een document toe.</p>`, src:SRC.policies})
    + card({t:'Uit de les: inventarisatie en gaps', i:'💡', body:`${edit ? `<div class="row">${btn('gov-model', '✨ Model-inventarisatie laden', {kind:'pol'}, 'sm wa w')}${btn('gov-model', '✨ Governance-gaps laden', {kind:'gov'}, 'sm wa w')}</div><p class="xs mu" style="margin-top:.3rem">Laadt de inventarisatie en gaps uit de les als startpunt (gemarkeerd). De toets, het EDM-proces en de onderbouwing vul je zelf in.</p>` : ''}<details style="margin-top:.6rem"><summary class="sm b" style="cursor:pointer;color:var(--br)">Hoe toets je dit?</summary><ol class="sm" style="margin:.4rem 0 0 1.2rem">
       <li><b>Bestaat het?</b> Is er een document (versie, eigenaar)?</li><li><b>Goedgekeurd?</b> Ondertekend door het bevoegd gezag, met reviewdatum (CISA §2.3.1)?</li>
       <li><b>Gecommuniceerd?</b> Kennen medewerkers het (awareness, training)?</li><li><b>Nageleefd?</b> Bewijs uit logs, registraties, interne controles of eigen toetsing.</li></ol>
       <div class="note" style="margin:.6rem 0 0"><b>Governance ≠ management.</b> Governance (EDM: evalueren, richting geven, monitoren) is de taak van directie en board; management plant, bouwt, voert uit en bewaakt. Bij onvoldoende functiescheiding beoordeel je compenserende maatregelen: audit trail, reconciliatie, exceptierapportage, supervisie en onafhankelijke review (CISA §2.2.8). Three Lines Model: 1e lijn management, 2e lijn risicomanagement en compliance, 3e lijn audit (CISA §2.2.3).</div></details>`}) + `</div>`
-   + card({t:`Beleidsregister (${pols.length})`, i:'📚', right:infoTip('Toets in vier stappen per document (lesmateriaal week 2, slide 30–34; CISA 28e §2.3.1). Dit register is de enige plek waar je documenten vastlegt; de ISMS-review kiest eruit. «Nageleefd» toont het oordeel van een control op dezelfde maatregel, als die er is.'), body:table(pcols, [...pols].sort((a, b) => lay.indexOf(a.layer) - lay.indexOf(b.layer) || (PRIO_ORD[a.prio] ?? 3) - (PRIO_ORD[b.prio] ?? 3)), 'Nog geen beleidsdocumenten. Voeg er één toe of laad de model-inventarisatie van week 2.'), src:SRC.policies})
+   + card({t:`Beleidsregister (${pols.length})`, i:'📚', right:infoTip('Toets in vier stappen per document (lesmateriaal week 2, slide 30–34; CISA 28e §2.3.1). Dit register is de enige plek waar je documenten vastlegt; de ISMS-review kiest eruit. «Nageleefd» toont het oordeel van een control op dezelfde maatregel, als die er is.'), body:table(pcols, [...pols].sort((a, b) => lay.indexOf(a.layer) - lay.indexOf(b.layer) || (PRIO_ORD[a.prio] ?? 3) - (PRIO_ORD[b.prio] ?? 3)), 'Nog geen beleidsdocumenten. Voeg er één toe of laad de model-inventarisatie.'), src:SRC.policies})
    + card({t:`Governance-gaps & functiescheiding (${govs.length})`, i:'🏛️', p:'COBIT EDM · CISA §2.2.8', right:infoTip('Een governance-gap is context of aanleiding, geen bevinding. Koppel elke gap aan een control of bevinding, of markeer hem als context. Alleen bevindingen bij Controls & tests tellen voor het rapport en de assessmentkaart; zo beoordeel je hetzelfde feit niet twee keer.'), body:table(gcols, govs, 'Nog geen governance-gaps vastgelegd.'), src:SRC.gov});
 };
 
@@ -8470,6 +8470,158 @@ ACT['dos-go'] = function ({tab, cv}) { S.fAudit = 'ALL'; S.tab = tab; if (tab ==
     issues:'', checked:'Geautomatiseerde tests (npm test).', next:'', created:new Date().toISOString(), createdBy:'update 7.8.0'};
   DB.devlog.push(l); persist(); };
   try { wl(); } catch (e) { console.warn(e); } const l0 = load; load = function () { l0(); try { wl(); } catch (e) { console.warn(e); } }; }
+</script>
+<script>
+/* ===== 7.8.1 — Review overige pagina's (Overzicht, Auditformulier, Auditdossier, Governance, Risico's), 14-12 =====
+   Weging per punt: Claude Doc «Weging externe review». Hier de onderdelen die niet als kleine tekstwijziging in de
+   code hierboven staan: auditformulier (team met rollen, VvT op auditniveau, keuzehulp), auditdossier (auditoordeel,
+   verwijderen alleen bij een leeg concept), governance (koppeling, ISMS n.v.t., document uit het register kiezen),
+   risico's (matrix inherent/rest, reset met herstelpunt) en een eenmalige gegevensmigratie (DB.upd781). */
+
+/* ---------- algemeen: één naamgeving op het scherm (cursus- en kaartverwijzingen naar ⓘ / bronverantwoording) ---------- */
+const noCourseRef = s => String(s || '').replace(/\s*\((?:[^()]*\b(?:week|kaart)\s+[0-9A-Z][^()]*)\)/g, '').replace(/\s*[·—-]\s*(?:week|kaart)\s+[0-9][0-9.–-]*\b/g, '');
+{ const na = nextActions; nextActions = function () { return na().map(t => ({...t, t:noCourseRef(t.t), d:noCourseRef(t.d)})); }; }
+FROM.findings = () => cFindings().map(f => [f.id, `${f.id}: ${trunc(f.title || f.situation || '', 55)}`]);
+
+/* ---------- auditformulier ---------- */
+VOC.vvtAudit = ['Ja: de auditee heeft een VvT (SoA)', 'Nee: er is geen VvT', 'Nog niet bekend'];
+F.audit.forEach(s => { if (s.t) delete s.p; });
+{ const t = F.audit.find(s => s.id === 'a-team');
+  if (t) { const f = t.f.find(x => x[0] === 'auditor'); if (f) { f[1] = 'Rollen en namen zoals ze in het rapport komen (optioneel)'; f[3] = {span:1, ph:'Leeg = uit de app: eigenaar (lead), co-auditors en reviewer', h:'het team zelf leg je hieronder vast met app-gebruikers'}; }
+    if (!t.f.some(x => x[0] === 'reviewerId')) t.f.push(['reviewerId', 'Reviewer (vier ogen; tekent met een eigen account af)', 's', {o:'auditUsers', h:'ITAF 1204: de review van het auditoordeel doet iemand anders dan de lead'}]);
+    const o = t.f.findIndex(x => x[0] === 'auditor'); if (o >= 0) t.f.push(t.f.splice(o, 1)[0]); } }
+{ const s = F.audit.find(x => x.id === 'a-client'), f = s && s.f.find(x => x[0] === 'auditLevel'); if (f) f[1] = 'Toetsingsniveau (standaard voor de controls; per control aan te passen)'; }
+{ const s = F.audit.find(x => x.id === 'a-scope'), f = s && s.f.find(x => x[0] === 'scopeWhy'); if (f) { f[1] = 'Onderbouwing van de scope'; f[3] = {...(f[3] || {}), h:''}; } }
+{ const s = F.audit.find(x => x.id === 'a-acc'), f = s && s.f.find(x => x[0] === 'indepThreats'); if (f) f[3] = {...f[3], ph:'Bijv. druk van de CEO op snelle conclusies → bevindingen alleen op bewijs; rapportage via de CFO, maar bevindingen over controls van de CFO zelf (zoals verwerkersovereenkomsten) bespreek je ook rechtstreeks met de CEO; geen adviesrol bij de implementatie'}; }
+{ const s = F.audit.find(x => x.id === 'a-crit'); if (s && !s.f.some(x => x[0] === 'vvt')) { const i = s.f.findIndex(x => x[0] === 'soaRef'); s.f.splice(i < 0 ? s.f.length : i, 0, ['vvt', 'Heeft de auditee een Verklaring van toepasselijkheid (VvT)?', 's', {o:'vvtAudit', h:'zonder VvT verdwijnt het veld «Toepasselijkheid volgens de VvT» bij de controls'}]); } }
+RULES.push(['audit', d => !(d.vvt || '').startsWith('Nee'), {show:['soaRef']}]);
+const vvtOf = d => (DB.audits.find(a => a.id === d.auditId) || {}).vvt || '';
+RULES.push(['control', d => !vvtOf(d).startsWith('Nee') || !!d.soa, {show:['soa']}]);
+const ASSUR_OK = {'Adviesopdracht':['Overeengekomen specifieke werkzaamheden: feitelijke bevindingen, geen oordeel']};
+const RLV_HML = L => L >= 3 ? 'Hoog' : L === 2 ? 'Middel' : 'Laag';
+function inhSuggest() { const rs = byAudit(cRisks()).filter(r => r.inhP && r.inhI); if (!rs.length) return null;
+  const top = rs.map(r => ({r, L:rLevel(r.inhP, r.inhI, r)})).sort((x, y) => y.L - x.L)[0]; return {hml:RLV_HML(top.L), lvl:RLV[top.L][0], ids:rs.filter(r => rLevel(r.inhP, r.inhI, r) === top.L).map(r => r.id)}; }
+CHECKS.push(['audit', d => { const s = inhSuggest(); return !s || !d.riskInh || d.riskInh === s.hml || !!String(d.riskWhy || '').trim(); }, 'Het inherente risico wijkt af van het hoogste inherente risico in het risicoregister. Motiveer de afwijking bij «Onderbouwing van de inschatting».', 'warn', ['riskWhy']]);
+function audHelp(root) { if (!root) return; const val = n => root.querySelector(`[name="${n}"]`)?.value || '', c = company(), p = c.profile || {};
+  /* mate van zekerheid past bij de soort opdracht */
+  const ok = ASSUR_OK[val('type')], sel = root.querySelector('[name="assurance"]');
+  if (sel) [...sel.options].forEach(o => { o.disabled = !!(ok && o.value && !ok.includes(o.value)); });
+  /* co-auditors: de eigenaar (lead) staat er niet tussen */
+  const own = val('owner'); root.querySelectorAll('[data-f="coAuditors"] input[type=checkbox]').forEach(i => { const l = i.closest('label'); if (l) l.hidden = i.value === own; if (i.value === own) i.checked = false; });
+  /* keuzehulp uit het organisatieprofiel */
+  const dl = (id, list) => { if (!list.length || document.getElementById(id)) return; document.body.insertAdjacentHTML('beforeend', `<datalist id="${id}">${list.map(v => `<option value="${esc(v)}">`).join('')}</datalist>`); };
+  const stake = (p.stake || []).map(s => s[0]); dl('dl-stake-' + c.id, stake); dl('dl-inc-' + c.id, (p.inc || []).map(s => `${s[0]}: ${trunc(s[1], 80)}`));
+  ['client', 'contact'].forEach(n => root.querySelector(`input[name="${n}"]`)?.setAttribute('list', 'dl-stake-' + c.id));
+  root.querySelector('input[name="clientReason"]')?.setAttribute('list', 'dl-inc-' + c.id);
+  /* inherent risico: voorstel uit het register */
+  const box = root.querySelector('[data-f="riskInh"]'), s = inhSuggest();
+  if (box && s && !box.querySelector('.inh-sug')) box.insertAdjacentHTML('beforeend', `<div class="xs mu inh-sug" style="margin-top:.2rem">Uit het risicoregister: hoogste inherente risico <b>${esc(s.lvl)}</b> (${esc(s.ids.join(', '))}) → voorstel «${s.hml}».</div>`);
+  /* status van de uitgangspunten: een getekende opdrachtbrief legt ze vast */
+  const a = DB.audits.find(x => x.id === S.formId);
+  if (a?.eng?.signedBy) root.querySelectorAll('[data-f$="Agree"]').forEach(b => { if (!b.querySelector('.agr-sig')) b.insertAdjacentHTML('beforeend', `<div class="xs agr-sig" style="color:var(--ok);margin-top:.2rem">Opdrachtbrief getekend door ${esc(a.eng.signedBy)}: geldt als afgestemd.</div>`); });
+  if (!(document.getElementById('dl-stake-' + c.id))) return; }
+{ const a0 = applyRules; applyRules = function (root, ent) { const r = a0.apply(this, arguments); if (ent === 'audit') { try { audHelp(root); } catch (e) { console.warn(e); } } return r; }; }
+document.addEventListener('change', e => { const f = e.target?.closest?.('#auditform'); if (f && ['type', 'owner'].includes(e.target.name)) audHelp(f); });
+/* rapport en plan: team uit de app als het vrije veld leeg is */
+const teamTxt = a => [a.owner && `Lead IT-auditor: ${userName(a.owner)}`, (a.coAuditors || []).filter(u => u !== a.owner).length && `Co-auditor(s): ${(a.coAuditors || []).filter(u => u !== a.owner).map(userName).join(', ')}`, a.reviewerId && `Reviewer: ${userName(a.reviewerId)}`].filter(Boolean).join('\n');
+
+/* ---------- auditdossier ---------- */
+{ const t = TABS.find(x => x[0] === 'concl'); if (t) t[3] = 'Auditoordeel'; }
+{ const c0 = VIEWS.concl; if (c0) VIEWS.concl = function () { return c0().split('<h1>Eindoordeel van de audit</h1>').join('<h1>Auditoordeel</h1>'); }; }
+{ const d0 = dosSteps; dosSteps = function (a) { return d0(a).map(x => { const s = [...x];
+    if (s[0] === 'Auditformulier' && s[1] === 'ok' && !a.reviewerId) { s[1] = 'on'; s[2] = 'compleet, maar nog geen reviewer aangewezen (nodig voor het afsluiten)'; }
+    if (s[0] === 'Eindoordeel') { s[0] = 'Auditoordeel'; s[3] = String(s[3]).split('>Eindoordeel<').join('>Auditoordeel<'); }
+    if (s[0] === 'Rapport' && s[2] === 'nog niet afgedrukt') s[2] = 'concept';
+    if (s[4]) { s[4] = ''; } return s; }); }; }
+{ const c0 = closeList; closeList = function (a) { const r = c0(a), short = x => { const ids = String(x.d || '').split(', '); if (ids.length > 6 && ids.every(i => /^[A-Z]{2,4}-\d+/.test(i))) x.d = `${ids.length} stuks; de eerste: ${ids.slice(0, 3).join(', ')} …`; return x; };
+  r.B.forEach(x => { x.t = String(x.t).replace('Eindoordeel sluit aan', 'Auditoordeel sluit aan'); short(x); });
+  if (!a.reviewerId) r.B.push({ok:false, t:'Reviewer aangewezen in het auditformulier (vier ogen)', d:'nog geen reviewer', act:'form-edit', lbl:'Auditformulier', ds:{id:a.id}});
+  r.O.forEach(short);
+  const ob = r.O.find(x => /openingsbijeenkomst/i.test(x.t)); if (ob) ob.d = (ob.d ? ob.d + ' · ' : '') + 'bij de Forward-casus: de opdracht verbiedt verzonnen gesprekken; motiveer dat hier';
+  return r; }; }
+const audDelOk = a => !a.closed && !DB.controls.some(c => c.auditId === a.id && (FINAL.includes(c.oordeel) || (c.evidence || []).length)) && !DB.findings.some(f => f.auditId === a.id) && !DB.tests.some(t => t.auditId === a.id);
+{ const d0 = ACT.del; ACT.del = function (ds) { if (ds?.ent === 'audit') { const a = DB.audits.find(x => x.id === ds.id); if (a && !audDelOk(a)) return toast('Dit auditdossier bevat al bewijs, oordelen of bevindingen (of is gearchiveerd). Verwijderen kan alleen bij een leeg concept; gebruik «Afsluiten & archiveren».', 1);
+    if (a && !confirm(`Auditdossier ${a.id} definitief verwijderen? Dit kan niet ongedaan worden gemaakt (alleen via Versies & herstel).`)) return; }
+  return d0.apply(this, arguments); }; }
+{ const v0 = VIEWS.dossier; VIEWS.dossier = function () { let h = v0(); cAudits().filter(a => !audDelOk(a)).forEach(a => { h = h.split(btn('del', '🗑️ Verwijderen', {ent:'audit', id:a.id}, 'sm er w')).join(''); });
+  return h.replace('bevindingen, eindoordeel, rapport', 'bevindingen, auditoordeel, rapport'); }; }
+document.head.insertAdjacentHTML('beforeend', '<style id="css-781">.dlad{list-style:none;padding-left:0}.casus>summary,.rubric>summary{list-style:none}.casus>summary::-webkit-details-marker,.rubric>summary::-webkit-details-marker{display:none}</style>');
+/* charter: versienummer verplicht bij een intern charter */
+if (Array.isArray(F.charter)) { const has = F.charter.some(s => (s.f || []).some(f => f[0] === 'version')); if (has) CHECKS.push(['charter', d => !!String(d.version || '').trim(), 'Geef het charter een versienummer (ITAF 1001; CISA 28e §1.1.5): de opdrachtbrief verwijst naar die versie.', null, ['version']]); }
+
+/* ---------- governance & beleid ---------- */
+LBL.gov = 'Governance-gap';
+CHECKS.push(['gov', d => !!(d.ctlId || d.findId || d.riskId || d.linkCtx), 'Koppel de gap aan een control, bevinding of risico, of vink «alleen context» aan. Zo beoordeel je hetzelfde feit niet twee keer.', 'warn', ['ctlId']]);
+function polCtlTxt(p) { const ns = (p.norms || []).filter(n => /^A\.\d/.test(n)); if (!ns.length) return '';
+  const cs = byAudit(cControls()).filter(c => (c.annex || []).some(n => ns.includes(n))); if (!cs.length) return '';
+  return `<div class="xs" style="margin-top:2px">${cs.map(c => `${esc(c.id)}: ${pill(c.oordeel || 'Nog geen oordeel', OORD_CLS)}`).join('<br>')}</div>`; }
+ACT['isms-na'] = function ({v}) { const c = company();
+  if (v === 'na') { if (!canEdit('company', c)) return; const b = clone(c); c.ismsNA = true; c.ismsNAWhy = c.ismsNAWhy || 'geen ISMS aanwezig bij de auditee'; S.ismsShow = false; log('ISMS-documentreview op n.v.t. gezet', 'company', c.id, b, c); persist(); }
+  else if (v === 'show') { if (c.ismsNA && canEdit('company', c)) { const b = clone(c); delete c.ismsNA; log('ISMS-documentreview weer van toepassing', 'company', c.id, b, c); persist(); } S.ismsShow = true; }
+  else S.ismsShow = false; render(); };
+document.addEventListener('change', e => { const t = e.target, nid = t?.dataset?.ismslink; if (!nid || !t.value) return; const p = DB.policies.find(x => x.id === t.value); if (!p || !canEdit('policy', p)) return;
+  const b = clone(p); p.norms = [...new Set([...(p.norms || []), nid])]; log(`gekoppeld aan ISO 27001 ${nid} (ISMS-documentreview)`, 'policy', p.id, b, p); persist(); render(); });
+
+/* ---------- risico's ---------- */
+ACT.rmx = function ({v}) { S.rMx = v === 'inh' ? 'inh' : 'res'; render(); };
+{ const r0 = ACT.reset; ACT.reset = function (ds) { if (typeof vsSave === 'function') { try { vsSave(`Automatisch vóór «Reset casus» (${ds?.key || ''})`, true); } catch (e) { console.warn(e); } } return r0.apply(this, arguments); }; }
+{ const s = F.risk.find(x => /^Behandeling/.test(x.t)); if (s) s.f.forEach(f => { if (f[0] === 'proposedNorms') f[1] = 'Beoogde Annex A / PCF-maatregel (norm)'; if (f[0] === 'proposed') { f[1] = 'Voorgenomen maatregel van de auditee'; f[3] = {...(f[3] || {}), ph:'Wat is de auditee zelf van plan? Onbekend: «geen voornemen bekend». Jouw eigen voorstel hoort in de aanbeveling van een bevinding.'}; } });
+  if (s && !s.f.some(f => f[0] === 'recIdea')) s.f.push(['recIdea', 'Mogelijke aanbeveling (notitie van de auditor, voor een bevinding)', 'a', {span:1, h:'niet de auditee: dit neem je mee in de aanbeveling van een bevinding'}]); }
+{ const s = F.risk.find(x => /^Verwacht restrisico/.test(x.t)); if (s && !s.f.some(f => f[0] === 'resWhy')) s.f.push(['resWhy', 'Toelichting restrisico: maatregelen onvoldoende, of nog niet getoetst?', 'a', {span:1}]); }
+{ const s = F.risk.find(x => /^Identificatie/.test(x.t)), f = s && s.f.find(x => x[0] === 'scopeItem'); if (f) f[3] = {...(f[3] || {}), h:'kies een scope-in-onderdeel uit het auditformulier of typ het'}; }
+{ const a0 = applyRules; applyRules = function (root, ent) { const r = a0.apply(this, arguments); if (ent === 'risk' && root) { try { const a = cAudits()[0], id = 'dl-scope-' + (a?.id || 'x');
+    if (a && !document.getElementById(id)) document.body.insertAdjacentHTML('beforeend', `<datalist id="${id}">${String(a.scopeIn || '').split('\n').map(x => x.trim()).filter(Boolean).map(v => `<option value="${esc(v)}">`).join('')}</datalist>`);
+    root.querySelector('input[name="scopeItem"]')?.setAttribute('list', id); } catch (e) { console.warn(e); } } return r; }; }
+
+/* ---------- eenmalige gegevensmigratie 7.8.1 (alleen velden die nog de oorspronkelijke tekst hebben) ---------- */
+function upd781() { if (!DB || DB.upd781) return; const done = [], now = new Date().toISOString(), nz = v => String(v ?? '').trim();
+  const fw = DB.companies.find(c => c.id === 'forward');
+  const risk = id => DB.risks.find(r => r.id === id && DB.audits.find(a => a.id === r.auditId)?.companyId === 'forward');
+  let snap = false; const pre = () => { if (snap) return; snap = true; if (typeof vsSave === 'function') { try { vsSave('Automatisch vóór update 7.8.1 (review overige pagina\'s, 14-12)', true); } catch (e) { console.warn(e); } } };
+  const setR = (r, f, old, nw, why) => { if (!r || r.ownerOk && f === 'owner') return; const cur = r[f]; if (old !== undefined && (typeof old === 'function' ? !old(cur) : nz(cur) !== nz(old))) return; pre(); const b = clone(r); r[f] = typeof nw === 'function' ? nw(cur) : nw; r.updated = now; log(`7.8.1 review: ${why}`, 'risk', r.id, b, r); done.push(`${r.id} ${f}`); };
+  /* organisatieprofiel Forward: Kevin Okonkwo (casus p. 6) en de typering van Bram feitelijk */
+  if (fw?.profile?.stake) { const st = fw.profile.stake, b = clone(fw); let ch = false;
+    if (!st.some(s => /Okonkwo/.test(s[0]))) { const i = st.findIndex(s => /Bram Visser/.test(s[0])); st.splice(i < 0 ? st.length : i, 0, ['Kevin Okonkwo (IT Manager)', 'Dagelijkse IT-aansturing, planning en prioriteiten; structureel overbelast (casus p. 6).']); ch = true; }
+    const br = st.find(s => /Bram Visser/.test(s[0])); if (br && br[1] === 'Single point of failure; alle admin-rechten.') { br[1] = 'Heeft als enige alle admin-rechten op alle systemen; geen back-up of vervanger (casus p. 6).'; ch = true; }
+    if (ch) { pre(); log('7.8.1 review: profiel aangevuld met Kevin Okonkwo; typering Bram feitelijk gemaakt', 'company', fw.id, b, fw); done.push('profiel Forward'); } }
+  /* Cbw: omvang uit het organisatieprofiel */
+  DB.companies.forEach(c => { if (isNum(c.cbwEmp)) return; const m = /(\d[\d.]*)\s*medewerkers/.exec(c.scale || ''), t = /€\s*(\d+(?:[.,]\d+)?)\s*miljoen/.exec(c.profile?.intro || '');
+    if (!m) return; const b = clone(c); c.cbwEmp = +m[1].replace(/\./g, ''); if (t && !isNum(c.cbwTurn)) c.cbwTurn = +t[1].replace(',', '.'); c.cbwSrc = c.cbwSrc || 'organisatieprofiel'; log('7.8.1: Cbw-omvang overgenomen uit het organisatieprofiel', 'company', c.id, b, c); done.push(`Cbw-omvang ${c.id}`); });
+  /* risicoregister Forward (M koos 14-12: alle voorstellen doorvoeren) */
+  const r2 = risk('RSK-002'), r4 = risk('RSK-004'), r6 = risk('RSK-006'), r7 = risk('RSK-007'), r8 = risk('RSK-008');
+  setR(r2, 'inhI', 5, 4, 'gevolg 4 volgens de eigen schaal (€ 180.000 valt in € 50k–€ 250k; 2 uur is geen langdurige uitval)');
+  setR(r7, 'inhI', 5, 4, 'gevolg 4 volgens de eigen schaal (€ 180.000 valt in € 50k–€ 250k)');
+  if (r7 && r7.resP === 3 && r7.resI === 5) { setR(r7, 'resP', 3, 4, 'back-up en herstel verlagen het gevolg, niet de kans'); setR(r7, 'resI', 5, 3, 'back-up en herstel verlagen het gevolg, niet de kans'); }
+  setR(r6, 'owner', 'Kevin Okonkwo (IT Manager) – voorstel', 'Aisha Mahmoud (Security Officer) – voorstel', 'eigenaar incidentbeheer: security officer (voorstel)');
+  setR(r8, 'source', 'Lesmateriaal week 2 slide 7, 28 en 31', 'Casus §5 en bijlage A1 (informatiebeveiligingsbeleid v0.3, concept, niet vastgesteld door de directie) · lesmateriaal week 2 slide 7, 28 en 31', 'bron uit de casus toegevoegd');
+  setR(r8, 'existing', 'Informatiebeveiligingsbeleid: concept, nooit goedgekeurd (week 2 slide 7).', 'Informatiebeveiligingsbeleid versie 0.3 (14-01-2025, auteur Aisha Mahmoud): concept, niet ondertekend en niet vastgesteld door de directie (bijlage A1).', 'bestaande maatregel volgens bijlage A1');
+  DB.risks.filter(r => DB.audits.find(a => a.id === r.auditId)?.companyId === 'forward').forEach(r => {
+    if (nz(r.proposed) && !/^geen voornemen/i.test(r.proposed) && !nz(r.recIdea) && !r.tpOwner && !r.tpSrc) { setR(r, 'recIdea', '', r.proposed, 'voorstel van de auditor verplaatst naar «mogelijke aanbeveling»'); setR(r, 'proposed', undefined, 'Geen voornemen van de auditee bekend.', 'voorgenomen maatregel = wat de auditee van plan is'); }
+    if (!nz(r.resWhy) && r.resP && r.inhP) setR(r, 'resWhy', '', 'Verwachting, nog niet getoetst: de gekoppelde controls hebben nog geen (positief) oordeel. Het restrisico blijft onaanvaardbaar tot is aangetoond dat de maatregelen werken.', 'toelichting restrisico'); });
+  /* RSK-004 splitsen: misbruik zonder functiescheiding (RSK-004) en continuïteit van het beheer (nieuw) */
+  if (r4 && nz(r4.consequence) === 'Bij uitval of fouten van één beheerder (Bram Visser) kan de infrastructuur stilvallen zonder toezicht.' && !DB.risks.some(r => r.splitFrom === r4.id)) {
+    setR(r4, 'consequence', undefined, 'Ongeautoriseerde of onopgemerkte wijzigingen, misbruik of datalekken via beheerdersaccounts, omdat niemand de handelingen van de beheerder controleert.', 'gesplitst: RSK-004 gaat over functiescheiding');
+    pre(); const n = {id:nextId('risk'), auditId:r4.auditId, splitFrom:r4.id, scopeItem:'Continuïteit van het systeembeheer (AWS)', event:'De enige beheerder met alle admin-rechten (Bram Visser) valt uit of vertrekt, en niemand kan het beheer overnemen.',
+      consequence:'Beheer, storingsherstel en wijzigingen aan de infrastructuur liggen stil of duren langer.', source:'Casus p. 6 (Bram Visser: als enige alle admin-rechten, geen back-up of vervanger) & bijlage A10',
+      assumption:'Kans en gevolg zijn een inschatting van de auditor bij het splitsen van RSK-004 (nog af te stemmen).', owner:'Priya Sharma (CTO) – voorstel', ownerOk:false, inhP:3, inhI:4,
+      existing:'CloudServe heeft als back-up admin-toegang (casus); of dat werkt en is afgesproken, is onbekend.', existStat:'Werking nog te onderzoeken', treat:'Verminderen (beheersmaatregel)', proposedNorms:['A.5.30'], proposed:'Geen voornemen van de auditee bekend.',
+      resP:3, resI:4, resWhy:'Gelijk aan het inherente risico: er is nog geen control op getoetst.', created:now, createdBy:S.user || '(update 7.8.1)'};
+    DB.risks.push(n); log('7.8.1 review: afgesplitst van RSK-004 (continuïteit van het beheer)', 'risk', n.id, {}, n); done.push(`${n.id} nieuw (uit RSK-004)`); }
+  /* CTL-019: bijlage A1 is het conceptbeleid zelf → opzet niet effectief */
+  const a1 = DB.sources.find(s => s.companyId === 'forward' && /^Bijlage A1\b/.test(s.title || ''));
+  const c19 = DB.controls.find(c => c.c20key === 'C20-01' && DB.audits.find(a => a.id === c.auditId)?.companyId === 'forward');
+  if (a1 && c19 && c19.oordeel === 'Niet te beoordelen (informatiebeperking)' && !c19.ctlSign && c19.status !== 'Gereviewd' && /niet ontvangen/.test(c19.oordeelWhy || '')) { pre();
+    if (['Gepland', 'Opgevraagd'].includes(a1.bstatus)) { const b = clone(a1); a1.bstatus = 'Ontvangen'; a1.recvNote = a1.recvNote || 'Opgenomen in het casusdossier (bijlage A1).'; log('7.8.1 review: bijlage A1 staat in het casusdossier, dus ontvangen', 'source', a1.id, b, a1); done.push(`${a1.id} ontvangen`); }
+    const b = clone(c19); c19.evidence = [...new Set([...(c19.evidence || []), a1.id])]; c19.oordeelEv = [...new Set([...(c19.oordeelEv || []), a1.id])];
+    c19.concO = 'Niet effectief'; c19.concB = 'Niet getoetst (opzet ontoereikend)'; c19.concW = 'Niet getoetst (opzet ontoereikend)'; c19.oordeel = 'Niet effectief';
+    c19.result = 'Bijlage A1 is het informatiebeveiligingsbeleid zelf: versie 0.3 van 14-01-2025, opgesteld door Aisha Mahmoud, status «CONCEPT — Niet vastgesteld door directie», handtekeningvak van de directie leeg. Een vastgestelde versie is opgevraagd en niet geleverd (BRN-023).';
+    c19.oordeelWhy = 'Opzet niet effectief: er is geen door de directie vastgesteld beleid (A.5.1 vraagt beleid dat door het management is goedgekeurd). Het concept zelf (bijlage A1) is het bewijs; bestaan en werking hoeven daarom niet getoetst te worden.';
+    c19.resLimit = 'Niet vastgesteld: of de directie het concept na januari 2025 alsnog heeft vastgesteld (vastgestelde versie niet geleverd).';
+    c19.updated = now; log('7.8.1 review: opzet niet effectief op basis van bijlage A1 (conceptbeleid, niet vastgesteld)', 'control', c19.id, b, c19); done.push(`${c19.id} oordeel`); }
+  DB.upd781 = {ts:now, aangepast:done}; persist();
+  if (done.length) setTimeout(() => { try { toast(`Update 7.8.1: ${done.length} wijziging(en) uit de review doorgevoerd (o.a. risicoregister en CTL-019). Herstelpunt gemaakt.`); render(); } catch (e) {} }, 2600); }
+upd781();
+{ const l0 = load; load = function () { l0(); upd781(); }; }
 </script>
 </body>
 </html>
