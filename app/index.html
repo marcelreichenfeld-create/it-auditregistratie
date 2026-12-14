@@ -7942,8 +7942,10 @@ VIEWS.manual = function () {
 ACT['man-sub'] = ({sub}) => { S.manSub = sub; render(); };
 ACT['man-word'] = () => {
   const strip = h => h.replace(/<button[\s\S]*?<\/button>/g, '').replace(/<th><\/th>|<td><\/td>/g, '');
-  const body = `<h1>Handleiding en methodiek – IT-Auditregistratie</h1><p class="mu">Versie van de app: ${esc(document.getElementById('app-ver')?.textContent || '')} · ${esc(company().name || '')} · gegenereerd op ${esc(fmtTs(new Date()))}. Concept: pas aan in eigen woorden.</p>`
-    + MAN.map((m, i) => `<h1 style="page-break-before:always">${i + 1}. ${esc(m.t)}</h1>` + m.secs.map(s => strip(manSec(s))).join('')).join('');
+  const ver = (document.getElementById('app-ver')?.textContent || '').trim();
+  let body; window.MAN_WORD = 1; /* schermen die het weten, maken dan een versie zonder knoppen en klikteksten */
+  try { body = `<h1>Handleiding en methodiek – IT-Auditregistratie</h1><p class="mu">${ver ? esc(ver) + ' van de app · ' : ''}${esc(company().name || '')} · gegenereerd op ${esc(fmtTs(new Date()))}. Concept: pas aan in eigen woorden.</p>`
+    + MAN.map((m, i) => `<h1 style="page-break-before:always">${i + 1}. ${esc(m.t)}</h1>` + m.secs.map(s => strip(manSec(s))).join('')).join(''); } finally { window.MAN_WORD = 0; }
   manWordSave('Handleiding en methodiek', body, `Handleiding_IT-Auditregistratie_${new Date().toISOString().slice(0, 10)}.doc`);
   log('geëxporteerd (handleiding, Word)', 'dossier', ''); persist(); toast('Handleiding geëxporteerd naar Word.');
 };
@@ -7986,17 +7988,20 @@ function demoSteps(D) {
 }
 function demoView() {
   const D = demoData(), steps = demoSteps(D);
+  const W = !!window.MAN_WORD; /* Word-export: tabel met platte ID's in plaats van knoppen */
   const exRow = D.ex ? (() => { const c = D.ex, r = DB.risks.find(x => x.id === c.riskId), f = DB.findings.filter(x => x.ctlId === c.id), ev = (c.evidence || []).slice(0, 3);
-    const v = (ent, id) => id ? btn('view', id, {ent, id}, 'sm ghost') : '<span class="xs mu">–</span>';
-    return `<div class="demochain">${[['Norm', (c.annex || []).slice(0, 2).map(id => `<span class="pill">${esc(id)}</span>`).join(' ') || '–'], ['Risico', v('risk', r?.id)], ['Control', v('control', c.id)], ['Bewijs', ev.map(id => v('source', id)).join(' ') || '–'], ['Bevinding', f.map(x => v('finding', x.id)).join(' ') || (NEG.includes(c.oordeel) ? '<span class="pill wa" title="Bij een negatief oordeel hoort een bevinding (criterium, situatie, oorzaak, gevolg).">! nog vastleggen</span>' : '<span class="xs mu">geen</span>')], ['Status', `<span class="xs">${esc(c.status || '')} · ${esc(c.oordeel || '')}</span>`]].map(([l, h]) => `<div><span class="xs mu">${l}</span><div>${h}</div></div>`).join('<i>→</i>')}</div>`; })() : '<p class="sm mu">Nog geen controls bij deze audit.</p>';
-  const prep = [['De nieuwste versie staat erop (zie linksonder in de zijbalk).', true], ['Maak vlak voor de demo een back-up (Bestand › Back-up nu maken).', true],
+    const v = (ent, id) => !id ? '<span class="xs mu">–</span>' : W ? esc(id) : btn('view', id, {ent, id}, 'sm ghost');
+    const cells = [['Norm', (c.annex || []).slice(0, 2).map(id => W ? esc(id) : `<span class="pill">${esc(id)}</span>`).join(' ') || '–'], ['Risico', v('risk', r?.id)], ['Control', v('control', c.id)], ['Bewijs', ev.map(id => v('source', id)).join(' ') || '–'], ['Bevinding', f.map(x => v('finding', x.id)).join(' ') || (NEG.includes(c.oordeel) ? (W ? '! nog vastleggen' : '<span class="pill wa" title="Bij een negatief oordeel hoort een bevinding (criterium, situatie, oorzaak, gevolg).">! nog vastleggen</span>') : '<span class="xs mu">geen</span>')], ['Status', `<span class="xs">${esc(c.status || '')} · ${esc(c.oordeel || '')}</span>`]];
+    return W ? `<table><tr>${cells.map(([l]) => `<th>${l}</th>`).join('')}</tr><tr>${cells.map(([, h]) => `<td>${h}</td>`).join('')}</tr></table>`
+      : `<div class="demochain">${cells.map(([l, h]) => `<div><span class="xs mu">${l}</span><div>${h}</div></div>`).join('<i>→</i>')}</div>`; })() : '<p class="sm mu">Nog geen controls bij deze audit.</p>';
+  const prep = [['De nieuwste versie staat erop (zie linksonder in de zijbalk).', null], ['Maak vlak voor de demo een back-up (Bestand › Back-up nu maken).', null],
     [`Er is een tweede account met reviewrechten (${D.others.length ? D.others.map(u => esc(u.name || u.username)).join(', ') : 'nog geen'}).`, D.others.length > 0], ['Er is minstens één control in elke stap, zodat je de hele flow kunt laten zien.', [0, 1, 2, 3, 4, 5].filter(i => D.cs.some(c => D.st(c) === i)).length >= 4],
-    ['Je kunt de ontwerpkeuzes en het gegevensmodel uitleggen (Handleiding › Werking & ontwerpkeuzes).', true]];
+    ['Je kunt de ontwerpkeuzes en het gegevensmodel uitleggen (Handleiding › Werking & ontwerpkeuzes).', null]];
   return card({t:'Voorbeeldketen voor de demonstratie', i:'🔗', p:'opdracht §1: norm → risico → control → test en bewijs → bevinding → aanbeveling → rapportage en opvolging',
-      body:`<p class="sm">De app kiest de control die in jouw dossier het verst is. Klik op een ID om hem te openen.</p>${exRow}`})
+      body:`<p class="sm">De app kiest de control die in jouw dossier het verst is${W ? '' : '. Klik op een ID om hem te openen'}.</p>${exRow}`})
     + card({t:'Draaiboek in de volgorde van de casus', i:'🎬', p:'rubric 6 · opdracht §5', body:`<table class="mtab demotab"><tr><th>#</th><th>Onderdeel</th><th>Stand in je dossier</th><th>Wat laat je zien</th><th></th></tr>${steps.map(([nr, t, ok, warn, stand, show, b]) => `<tr><td>${nr}</td><td><b>${esc(t)}</b><div>${demoPill(ok, warn)}</div></td><td class="sm">${esc(stand)}</td><td class="sm">${esc(show)}</td><td style="white-space:nowrap">${b}</td></tr>`).join('')}</table>
       <p class="xs mu" style="margin-top:.4rem">«Klaar» telt alleen wat is vastgelegd; of de inhoud klopt, beoordeel je zelf.</p>`})
-    + card({t:'Vóór de demonstratie', i:'✅', body:`<ul class="demoprep">${prep.map(([t, ok]) => `<li>${ok ? '✓' : '○'} ${t}</li>`).join('')}</ul>${D.others.length ? '' : `<p class="sm">Geen tweede account? ${btn('tab', '→ Gebruikers & rechten', {tab:'users'}, 'sm')}</p>`}`});
+    + card({t:'Vóór de demonstratie', i:'✅', body:`${W ? prep.map(([t, ok]) => `<p>${ok === null ? '☐' : ok ? '✓' : '○'} ${t}</p>`).join('') : `<ul class="demoprep">${prep.map(([t, ok]) => `<li>${ok === null ? '☐' : ok ? '✓' : '○'} ${t}</li>`).join('')}</ul>`}${D.others.length || W ? '' : `<p class="sm">Geen tweede account? ${btn('tab', '→ Gebruikers & rechten', {tab:'users'}, 'sm')}</p>`}`});
 }
 if (typeof MAN !== 'undefined') MAN.push({id:'demo', t:'Demo-draaiboek', i:'🎬', secs:[['Demonstratie stap voor stap', () => demoView()]]});
 else { VIEWS.demo = () => `<div class="pagehead"><div><h1>Demo-draaiboek</h1><p>De keten in de volgorde van de casus, met de stand uit je dossier.</p></div></div>` + demoView();
