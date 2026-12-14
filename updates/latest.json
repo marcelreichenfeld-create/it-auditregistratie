@@ -1,8 +1,8 @@
 {
- "version": "7.8.1",
+ "version": "7.8.2",
  "url": "index.html",
- "sha256": "d05eb8dff2d413b8e910c448c30b5938efe9cec83354d3ffddcd493bb6af08af",
- "notes": "Review overige pagina's: één bewijstelling, overzicht opgeschoond (4 delen weg, één actielijst), auditformulier met reviewer en VvT, auditoordeel, governance-gaps gekoppeld, ISMS n.v.t., risicomatrix inherent/rest. Risicoregister en CTL-019 bijgewerkt volgens de review; auditor extern (herstelpunt vooraf).",
+ "sha256": "70efe0e5a0caa8d8dcc19ddf991fd3f9d762c8c107788501791b1780230abfaa",
+ "notes": "Auditformulier en Auditdossier samengevoegd: één scherm Auditdossier met de dossierstand bovenaan en drie tabbladen (Auditformulier, Opdrachtbrief & plan, Afsluiten & archiveren). Geen gegevens gewijzigd.",
  "minShell": "7.1.0",
- "date": "2026-12-14T14:17:08.685Z"
+ "date": "2026-12-14T14:40:48.744Z"
 }
