@@ -15,13 +15,13 @@ async function grab(page, act, name) {
 test('rapport naar Word bevat alle controls van de audit', { timeout: 120000 }, async () => {
   const { browser, page, errors } = await openApp({ downloads: true });
   try {
-    await login(page); await company(page, 'ing');
+    await login(page); await company(page, 'forward');
     await page.evaluate(() => ACT.tab({ tab: 'report' })); await page.waitForTimeout(600);
     const f = await grab(page, 'rpt-word', 'rapport.doc');
     const mht = fs.readFileSync(f, 'latin1');
     assert.ok(mht.startsWith('MIME-Version: 1.0'), 'MHTML-document');
     const html = Buffer.from(mht.split('\r\n\r\n')[2].split('\r\n--')[0].replace(/\r\n/g, ''), 'base64').toString('utf8');
-    const ids = await page.evaluate(() => DB.controls.filter(c => c.auditId === 'AUD-002').map(c => c.id));
+    const ids = await page.evaluate(() => DB.controls.filter(c => c.auditId === 'AUD-001').map(c => c.id));
     for (const id of ids) assert.ok(html.includes(id), `${id} staat in het rapport`);
     assert.deepStrictEqual(errors, []);
   } finally { await browser.close(); }
