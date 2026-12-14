@@ -1,8 +1,8 @@
 {
- "version": "7.8.4",
+ "version": "7.8.5",
  "url": "index.html",
- "sha256": "bdcf785a0b8a58d67c1d368d3dac3101d354dc48e772bcead0757b78a4982d47",
- "notes": "Open punt CTL-019: de documentcontrole van bijlage A1 vastgelegd als test (TST) en een conceptbevinding (Major, wederhoor nog te doen). Herstelpunt vooraf.",
+ "sha256": "12f06efd6c7288c0d95ec97eff64a9f3608551a3df21dff28f530b1d9eab617f",
+ "notes": "Oefendossiers (week 1.8, bouwopdracht 2) en het ING-voorbeelddossier verwijderd, kaart «Voortgang richting het eindassessment» weg; het veld Audit staat in geen enkel formulier meer (één audit per organisatie). Herstelpunt vooraf.",
  "minShell": "7.1.0",
- "date": "2026-12-14T15:09:14.025Z"
+ "date": "2026-12-14T19:43:56.792Z"
 }
