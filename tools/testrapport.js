@@ -25,10 +25,11 @@ const pass = rows.filter(x => x.ok && !x.skip).length, fail = rows.filter(x => !
 const date = new Date().toISOString().slice(0, 10);
 const git = a => { const g = spawnSync('git', a, { cwd: root, encoding: 'utf8' }); return (g.stdout || '').trim(); };
 const rev = git(['rev-parse', '--short', 'HEAD']), branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
-const md = `# Testrapport IT-Auditregistratie ${ver}
+const side = branch && branch !== 'main' && branch !== 'HEAD'; /* op een zijbranch: nog niet uitgebracht */
+const md = `# Testrapport IT-Auditregistratie ${side ? `(branch ${branch})` : ver}
 
 - **Datum:** ${date}
-- **Versie:** ${ver} (app/index.html in deze repository${rev ? `, commit ${rev} op ${branch}` : ''})
+- **Versie:** ${side ? `wijzigingen op branch ${branch}, nog niet uitgebracht (laatst uitgebrachte versie: ${ver})` : ver} · app/index.html in deze repository${rev ? `, commit ${rev}` : ''}
 - **Uitkomst:** ${fail ? `❌ ${fail} mislukt` : '✅ alles geslaagd'} · ${pass} geslaagd${skip ? ` · ${skip} overgeslagen` : ''} · duur ${secs} s
 - **Omgeving:** Node ${process.version}, Chromium via Playwright, ${process.platform}
 
@@ -53,7 +54,7 @@ ${rows.map(x => `| ${x.file.replace('.test.js', '')} | ${x.name} | ${x.skip ? 'o
 - Hoe Word het geëxporteerde document precies weergeeft.
 ${fail ? `\n## Uitvoer van de mislukte tests\n\n\`\`\`\n${tap.split('\n').filter(l => /not ok|Error|assert|expected|actual/i.test(l)).slice(0, 80).join('\n')}\n\`\`\`\n` : ''}`;
 const dir = path.join(root, 'docs', 'testrapport'); fs.mkdirSync(dir, { recursive: true });
-const out = path.join(dir, `testrapport-${ver}-${date}.md`);
+const out = path.join(dir, `testrapport-${side ? branch.replace(/[^\w.-]+/g, '-') : ver}-${date}.md`);
 fs.writeFileSync(out, md);
 console.log(`${pass} geslaagd, ${fail} mislukt${skip ? `, ${skip} overgeslagen` : ''} → ${path.relative(root, out)}`);
 process.exit(fail ? 1 : 0);

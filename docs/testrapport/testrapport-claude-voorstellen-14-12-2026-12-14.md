@@ -1,8 +1,8 @@
-# Testrapport IT-Auditregistratie 7.5.1
+# Testrapport IT-Auditregistratie (branch claude/voorstellen-14-12)
 
 - **Datum:** 2026-12-14
-- **Versie:** 7.5.1 (app/index.html in deze repository, commit cc475f6 op claude/voorstellen-14-12)
-- **Uitkomst:** ✅ alles geslaagd · 11 geslaagd · duur 52 s
+- **Versie:** wijzigingen op branch claude/voorstellen-14-12, nog niet uitgebracht (laatst uitgebrachte versie: 7.5.1) · app/index.html in deze repository, commit 4944386
+- **Uitkomst:** ✅ alles geslaagd · 12 geslaagd · duur 53 s
 - **Omgeving:** Node v22.23.5, Chromium via Playwright, linux
 
 ## Wat wordt getest
@@ -23,6 +23,7 @@
 | 02-verplichte-velden | steekproef: opzet bij het plan, aantallen pas bij «Klaar voor uitvoering» | geslaagd |
 | 02-verplichte-velden | «Benodigd bewijs» blijft verplicht na «Klaar voor uitvoering» | geslaagd |
 | 02-verplichte-velden | elk veld met een ⓘ heeft een reden en een bron | geslaagd |
+| 02-verplichte-velden | review van de testprocedure sluit «Plannen» af (voorstel 2) | geslaagd |
 | 03-migraties | status «Data opgevraagd» wordt «Plannen afgerond» (7.4) en blijft daarna gelijk | geslaagd |
 | 03-migraties | casusbijlagen worden één keer toegevoegd en nooit dubbel | geslaagd |
 | 03-migraties | audit trail: hashketen klopt na gewone wijzigingen | geslaagd |
