@@ -23,6 +23,14 @@ Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze reposit
 
 Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
 
+## Nieuw in 7.7 (Controls & tests ISO-gebaseerd)
+- Stap 1: de «Richtlijn» uit ISO/IEC 27002 voor alle 93 maatregelen als aanvinkbare richtlijnpunten. «Concept invullen» vult criterium, beslisregels, benodigd bewijs, teststappen en testattributen voor (alleen lege velden).
+- Minder velden: wat dubbel of overbodig was, staat er alleen nog als het al was ingevuld. Beslisregel «Niet effectief» en kernvraag 1, 2 en 4 hoeven niet meer apart; alleen kernvraag 3 vul je zelf in.
+- Opzet, bestaan en werking alleen verplicht voor het toetsingsniveau van de audit; het eindoordeel noemt wat je hebt getoetst.
+- Steekproef: tabel 11 van de NEN-praktijkgids met een knop om n en tolerantie over te nemen.
+- Eenmalige overzetting met herstelpunt (uitvoerder «Voorbeelddossier» → jouw naam; «Overdracht» → «Vervolgstap of overdracht»). Terugzetten kan via Versies & herstel.
+- Uitleg per veld: zie Uitleg_Controls_en_tests_invulvelden.docx (bijgewerkt naar 7.7).
+
 ## Nieuw in 7.6
 - Nieuw scherm **Handleiding & methodiek** (Controle & beheer): handleiding, methodologie met bronnen (CISA 28e h1, NEN-praktijkgids ISO 19011), werking en ontwerpkeuzes, de verplichte velden (zelfde uitleg als de ⓘ) en een **demo-draaiboek** met de stand uit je dossier. Knop **Alles naar Word**.
 - **7E Kruisverwijzingen**: normenmapping exporteren naar Word en Excel.

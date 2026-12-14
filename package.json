@@ -4,7 +4,7 @@
   "description": "IT-auditregistratie: van risico tot onderbouwde bevinding",
   "main": "app/main.js",
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
     "testrapport": "node tools/testrapport.js"
   },
   "keywords": [],

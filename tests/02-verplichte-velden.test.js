@@ -1,4 +1,5 @@
-/* Stappenmodel van een control: welk veld is bij welke status verplicht. Bij een bewuste wijziging pas je de verwachting hieronder aan. */
+/* 7.7.0: cauto, bronnen en beperking niet meer altijd verplicht; ruleNo volgt uit ruleYes/ruleInsuf; sampleWhy alleen als n onder de richtlijn ligt.
+   Stappenmodel van een control: welk veld is bij welke status verplicht. Bij een bewuste wijziging pas je de verwachting hieronder aan. */
 const test = require('node:test');
 const assert = require('node:assert');
 const { openApp } = require('./helpers');
@@ -16,8 +17,8 @@ test('verplichte velden per stap (minimale control)', async () => {
   const { browser, page, errors } = await openApp();
   try {
     const d = await erbij(page, {});
-    assert.deepStrictEqual(d[0], ['annex', 'auditId', 'cauto', 'criterion', 'limitation', 'methods', 'recording', 'riskId', 'sources', 'steps']);
-    for (const k of ['cowner', 'ruleYes', 'ruleNo', 'ruleInsuf', 'evNeeded']) assert.ok(d[1].includes(k), `${k} verplicht bij «Plannen afgerond»`);
+    assert.deepStrictEqual(d[0], ['annex', 'auditId', 'criterion', 'methods', 'recording', 'riskId', 'steps']);
+    for (const k of ['cowner', 'ruleYes', 'ruleInsuf', 'evNeeded']) assert.ok(d[1].includes(k), `${k} verplicht bij «Plannen afgerond»`);
     assert.ok(d[3].includes('execDate'), 'startdatum bij «In uitvoering»');
     for (const k of ['result', 'concO', 'concB', 'concW', 'oordeel', 'oordeelWhy']) assert.ok(d[4].includes(k), `${k} verplicht bij «Uitgevoerd»`);
     for (const k of ['reviewer', 'reviewDate']) assert.ok(d[5].includes(k), `${k} verplicht bij «Gereviewd»`);
@@ -30,7 +31,7 @@ test('steekproef: opzet bij het plan, aantallen pas bij «Klaar voor uitvoering�
   try {
     const d = await erbij(page, { methods: ['Inspectie'] });
     for (const k of ['population', 'sampleMethod', 'attrs', 'inspObj', 'inspCapture']) assert.ok(d[1].includes(k), `${k} bij «Plannen afgerond»`);
-    for (const k of ['popSize', 'sampleSize', 'sampleWhy', 'tolDev']) assert.ok(d[2].includes(k), `${k} bij «Klaar voor uitvoering»`);
+    for (const k of ['popSize', 'sampleSize', 'tolDev']) assert.ok(d[2].includes(k), `${k} bij «Klaar voor uitvoering»`);
   } finally { await browser.close(); }
 });
 

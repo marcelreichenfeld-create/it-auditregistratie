@@ -1,8 +1,8 @@
 {
- "version": "7.6.0",
+ "version": "7.7.0",
  "url": "index.html",
- "sha256": "eb5b363fedf06ad8ad7cf9ef7053804ce5d4848ce377daac994d8847dea5c191",
- "notes": "Nieuw: Handleiding & methodiek (met Word-export en demo-draaiboek), normenmapping naar Word en Excel (7E), reviewer-uitleg bij Gebruikers. Review van de testprocedure is verplicht bij «Plannen afgerond». Casusbijlagen A3 en A6 in het bronregister.",
+ "sha256": "25aecddf246e3fdc54ef051c09843ac3b3582584f44f20ffe447138765144ee0",
+ "notes": "Controls & tests ISO-gebaseerd: richtlijnpunten uit ISO/IEC 27002 met «Concept invullen» (alleen lege velden), minder velden (alleen nog zichtbaar als ingevuld), kernvraag 1, 2 en 4 automatisch, opzet/bestaan/werking volgens het toetsingsniveau, tabel 11 bij de steekproef. Eenmalige overzetting met herstelpunt.",
  "minShell": "7.1.0",
- "date": "2026-12-14T11:08:39.869Z"
+ "date": "2026-12-14T12:02:55.004Z"
 }
