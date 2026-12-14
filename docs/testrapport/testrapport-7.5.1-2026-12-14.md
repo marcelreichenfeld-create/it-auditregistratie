@@ -1,7 +1,7 @@
 # Testrapport IT-Auditregistratie 7.5.1
 
 - **Datum:** 2026-12-14
-- **Versie:** 7.5.1 (app/index.html in deze repository, commit d77225b op claude/voorstellen-14-12)
+- **Versie:** 7.5.1 (app/index.html in deze repository, commit cc475f6 op claude/voorstellen-14-12)
 - **Uitkomst:** ✅ alles geslaagd · 11 geslaagd · duur 52 s
 - **Omgeving:** Node v22.23.5, Chromium via Playwright, linux
 
