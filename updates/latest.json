@@ -1,8 +1,8 @@
 {
- "version": "7.8.2",
+ "version": "7.8.3",
  "url": "index.html",
- "sha256": "70efe0e5a0caa8d8dcc19ddf991fd3f9d762c8c107788501791b1780230abfaa",
- "notes": "Auditformulier en Auditdossier samengevoegd: één scherm Auditdossier met de dossierstand bovenaan en drie tabbladen (Auditformulier, Opdrachtbrief & plan, Afsluiten & archiveren). Geen gegevens gewijzigd.",
+ "sha256": "cbda5697df904442d242c615f3fde85f5e6ca6959fc1c0fd9bc1b3752aca7437",
+ "notes": "Review overige schermen: beginpagina met voortgang per organisatie en oefendossiers apart; Controls & tests, Bronnen en Auditketen (nieuwe stap Oordeel, scope- en normcontrole) aangescherpt; «Gebruikt in» alleen per organisatie; scope uitgebreid met onderdeel 3–5 en toetsingskader aangevuld; RSK-013 gesignaleerd; BRN-023 «Bestaat niet», bijlagen A3–A6 ontvangen. Met herstelpunt.",
  "minShell": "7.1.0",
- "date": "2026-12-14T14:40:48.744Z"
+ "date": "2026-12-14T15:04:44.792Z"
 }
