@@ -1212,7 +1212,7 @@ const tplBlock = () => `<div class="box" style="margin-top:.6rem"><div class="ro
 const CHAIN = [['1. Mandaat','Charter / brief'],['2. Doel & scope','In & uit'],['3. Risico','Kans × impact'],['4. Control','Annex A / PCF'],['5. Test & bewijs','Bronregister'],['6. Bevinding','Conditie–criterium–oorzaak–gevolg'],['7. Aanbeveling','Eigenaar & termijn'],['8. Opvolging','Management review']];
 /* Bronverantwoording per kaart: [verkregen via, vakmatige bronnen (| gescheiden), waarom in de auditregistratie] */
 const SRC = {
- companies:['Opdrachtomschrijving en casusmateriaal per organisatie (Forward-casus; tweede organisatie als oefendossier).', 'ISO 19011:2018 §5 (auditprogramma)|Forward week 2-3 §16', 'Een herbruikbare auditapp moet meerdere auditdossiers gescheiden kunnen beheren.'],
+ companies:['Opdrachtomschrijving en casusmateriaal per organisatie (Forward-casus en eventuele andere organisaties).', 'ISO 19011:2018 §5 (auditprogramma)|Forward week 2-3 §16', 'Een herbruikbare auditapp moet meerdere auditdossiers gescheiden kunnen beheren.'],
  profile:['Organisatiegegevens zoals vastgelegd bij het aanmaken van de organisatie.', 'ISO 19011:2018 §5.2.2|ISO/IEC 27001:2022 §4.1', 'De auditor legt de context van de organisatie vast voordat risico\'s en controls worden bepaald.'],
  matrix:['Kans- en impactscores uit het risicoregister, na eigen analyse van de casusincidenten (§7).', 'ISO/IEC 27001:2022 §6.1.2 d–e|ISO 31000:2018 §6.4.3–§6.4.4', 'Maakt de prioritering ten opzichte van de risicobereidheid in één oogopslag zichtbaar.'],
  risks:['Casusdossier Forward (§3, §5, §7, bijlagen A2, A7, A8, A10) en eigen, gemarkeerde aannames.', 'ISO/IEC 27001:2022 §6.1.2 c–e & §6.1.3|ISO 31000:2018 §6.4.2 & §6.5|Forward week 1.4', 'Legt vast welke risico\'s binnen scope vallen, wie eigenaar is en welke behandeling is gekozen; basis voor de controlselectie.'],
@@ -2139,7 +2139,7 @@ function oordeelBlock(c, kv) {
   const re = (c.concHist || []).length > 0, dv = S.oordDraft?.id === c.id ? {...c, ...S.oordDraft.d} : c;
   const schema = [sec('Kernvragen bij het verzamelde bewijs (vóór je oordeelt)', ['kq1', 'kq2', 'kq3', 'kq4'], {id:'s-kq', n:'Beantwoord eerst deze vier vragen. Alleen als alle vier «Ja» zijn, kun je «Effectief» kiezen. Is een antwoord «Nee»? Kies dan «Aanvullend toetsen» of «Niet te beoordelen (informatiebeperking)», of leg uit waarom het bewijs toch toereikend is voor een negatief oordeel.'}), sec('1. Feiten & conclusie per toetsingsniveau: opzet → bestaan → werking', ['result', ...(items ? [] : ['nTested']), 'concO', 'concB', 'concW'], {n:'Het eindoordeel steunt altijd op alle drie de niveaus. Een niveau dat je niet hebt getoetst, markeer je als «Niet getoetst»; dan kan het eindoordeel niet «Effectief» zijn.'}),
     sec('2. Goedkeuringstoets', ['oordeelCalc']), sec('3. Uitkomst: betekenis, beperking en onderbouwing', ['resMeaning', 'resLimit', 'resFollow', 'resFromTest', 'oordeelEv'], {id:'s-res', n:'Samen met het feit (sectie 1) vormt dit de uitkomst in vier onderdelen: feit, betekenis voor het risico, beperking van de conclusie en eventuele vervolgtest.'}), {...F.control.find(x => x.id === 'limit'), t:'Overdracht'},
-    ...(re ? [sec('🔄 Herbeoordeling na nieuwe informatie (week 1.8)', ['reCalc', 'reNewEv', 'reReason'], {cls:'oordre', n:'Kies welk bewijs nieuw is (kaart E of «Aanvullend bewijs toevoegen»), beoordeel de conclusie opnieuw en leg vast waarom je haar wijzigt of handhaaft.'})] : []),
+    ...(re ? [sec('🔄 Herbeoordeling na nieuwe informatie', ['reCalc', 'reNewEv', 'reReason'], {cls:'oordre', n:'Kies welk bewijs nieuw is (kaart E of «Aanvullend bewijs toevoegen»), beoordeel de conclusie opnieuw en leg vast waarom je haar wijzigt of handhaaft.'})] : []),
     sec('4. Eindoordeel', ['oordeel', 'oordeelNext', 'oordeelWhy', 'ruleHint', 'extraCalc', 'extraReason', 'extraWhy', 'extraPlan'], {cls:'oord-final'})];
   return `<p class="sm" style="margin-bottom:.6rem">Leg per niveau je conclusie vast (opzet → bestaan → werking) en kies <b>onderaan</b> het eindoordeel. Is het bewijs nog niet toereikend? Kies <b>Aanvullend toetsen</b>: je voegt in een venster extra bewijs toe en komt daarna automatisch terug bij dit oordeel. Bij een negatief oordeel leg je daarna de <b>bevinding</b> vast.</p>
     ${S.oordDraft?.id === c.id && S.oordDraft.added?.length ? `<div class="note">📎 Aanvullend bewijs toegevoegd: ${S.oordDraft.added.map(tagL).join(', ')} — meegenomen in de onderbouwing${re ? ' en als nieuwe informatie' : ''}. Beoordeel de niveaus en het eindoordeel opnieuw.</div>` : ''}
@@ -2362,7 +2362,7 @@ const SUBVIEWS = {
       + (cAudits().map(a => `<div class="audit-item"><div class="row between"><div><span class="badge">${a.id}</span> <b>${esc(a.title)}</b><div class="sm">Opdrachtgever: ${esc(a.client)} • ${esc(a.type || '')} • Periode ${fmtD(a.periodFrom)} – ${fmtD(a.periodTo)}</div><div class="xs mu">${stats(a)}</div>${typeof accessLine === 'function' ? accessLine(a) : ''}<div style="margin-top:.3rem">${(a.criteria || []).map(tag).join(' ')}</div>${closeRow(a)}</div><div class="row">${btn('form-edit', a.closed ? '👁️ Inzien' : '✏️ Bewerken', {id:a.id}, 'sm pr' + (a.closed ? '' : ' w'))}${a.closed ? '' : btn('del', '🗑️ Verwijderen', {ent:'audit', id:a.id}, 'sm er w')}</div></div>${doc('eng', a.id, a.eng, 'Afspraken voor deze audit (CISA §1.1.5).')}${doc('plan', a.id, a.plan, 'Hoe het onderzoek wordt uitgevoerd: fasen, middelen, budget, communicatie, slotbespreking en kwaliteitsreview (CISA §1.5, §1.10).')}</div>`).join('') || '<p class="mu">Nog geen auditformulieren voor deze organisatie.</p>'), src:SRC.dossier});
  },
  devlog() {
-  return card({t:'Persoonlijk werklog van wijzigingen & activiteiten', i:'📓', right:btn('edit', '➕ Afronding week 1.8', {ent:'devlog', tpl:'w18'}, 'sm w') + btn('edit', '➕ Werklogregel', {ent:'devlog'}, 'sm pr w'),
+  return card({t:'Persoonlijk werklog van wijzigingen & activiteiten', i:'📓', right:btn('edit', '➕ Werklogregel', {ent:'devlog'}, 'sm pr w'),
    body:DB.devlog.map((l, n) => `<div class="log-card" style="--c:${['#2563eb','#16a34a','#6366f1','#d97706'][n % 4]}"><div class="row between" style="border-bottom:1px solid var(--bd2);padding-bottom:.5rem;margin-bottom:.6rem"><b>${esc(l.title)}</b><div class="row"><span class="badge">${esc(l.week)}</span>${crud('devlog', l.id)}</div></div>
      <div class="sm"><p><b>Doel:</b> ${esc(l.goal)}</p>${l.done ? `<p><b>Uitgevoerd:</b></p><ul>${l.done.split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${l.issues ? `<div class="warnbox" style="margin-top:.5rem"><b>Knelpunten & herstel:</b> ${esc(l.issues)}</div>` : ''}${l.checked ? `<p style="margin-top:.4rem"><b>Gecontroleerd:</b> ${esc(l.checked)}</p>` : ''}${l.next ? `<p><b>Volgende stap:</b> ${esc(l.next)}</p>` : ''}${l.agreement ? `<p><b>Afspraak voortgangsgesprek:</b> ${esc(l.agreement)}</p>` : ''}${l.ai ? `<div class="note" style="margin:.5rem 0 0"><b>AI-bijdrage:</b> ${esc(l.ai)}</div>` : ''}</div></div>`).join(''),
    src:['Formatieve onderwijstoetsing & werkverslaglegging.', 'Forward Week 1.5 slide 1-18|CISA Review Manual §1.4-§1.6', 'Bewijs van iteratieve groei, ontwerpbeslissingen en professionele reflectie.']});
@@ -2852,7 +2852,7 @@ VIEWS.gov = function () {
       <li><b>Gecommuniceerd?</b> Kennen medewerkers het (awareness, training)?</li><li><b>Nageleefd?</b> Bewijs uit logs, registraties, interne controles of eigen toetsing.</li></ol>
       <div class="note" style="margin:.6rem 0 0"><b>Governance ≠ management.</b> Governance (EDM: evalueren, richting geven, monitoren) is de taak van directie en board; management plant, bouwt, voert uit en bewaakt. Bij onvoldoende functiescheiding beoordeel je compenserende maatregelen: audit trail, reconciliatie, exceptierapportage, supervisie en onafhankelijke review (CISA §2.2.8). Three Lines Model: 1e lijn management, 2e lijn risicomanagement en compliance, 3e lijn audit (CISA §2.2.3).</div></details>`}) + `</div>`
    + card({t:`Beleidsregister (${pols.length})`, i:'📚', right:infoTip('Toets in vier stappen per document (lesmateriaal week 2, slide 30–34; CISA 28e §2.3.1). Dit register is de enige plek waar je documenten vastlegt; de ISMS-review kiest eruit. «Nageleefd» toont het oordeel van een control op dezelfde maatregel, als die er is.'), body:table(pcols, [...pols].sort((a, b) => lay.indexOf(a.layer) - lay.indexOf(b.layer) || (PRIO_ORD[a.prio] ?? 3) - (PRIO_ORD[b.prio] ?? 3)), 'Nog geen beleidsdocumenten. Voeg er één toe of laad de model-inventarisatie.'), src:SRC.policies})
-   + card({t:`Governance-gaps & functiescheiding (${govs.length})`, i:'🏛️', p:'COBIT EDM · CISA §2.2.8', right:infoTip('Een governance-gap is context of aanleiding, geen bevinding. Koppel elke gap aan een control of bevinding, of markeer hem als context. Alleen bevindingen bij Controls & tests tellen voor het rapport en de assessmentkaart; zo beoordeel je hetzelfde feit niet twee keer.'), body:table(gcols, govs, 'Nog geen governance-gaps vastgelegd.'), src:SRC.gov});
+   + card({t:`Governance-gaps & functiescheiding (${govs.length})`, i:'🏛️', p:'COBIT EDM · CISA §2.2.8', right:infoTip('Een governance-gap is context of aanleiding, geen bevinding. Koppel elke gap aan een control of bevinding, of markeer hem als context. Alleen bevindingen bij Controls & tests tellen voor het rapport; zo beoordeel je hetzelfde feit niet twee keer.'), body:table(gcols, govs, 'Nog geen governance-gaps vastgelegd.'), src:SRC.gov});
 };
 
 /* ---------- volgende acties (overzicht) ---------- */
@@ -4476,7 +4476,7 @@ function commView() {
     <div class="row between" style="margin-top:.8rem;gap:.5rem"><span class="row" style="gap:.4rem"><span class="xs mu">Onderzoek:</span>${fsel}${ctl ? ' ' + btn('mx-open', `${ic('layers', 13)} Werkpapier ${ctl.id}`, {id:ctl.id}, 'sm') + btn('reg-view', '📖 Registratie', {id:ctl.id}, 'sm') : ''}</span></span>
     <div class="stat" style="margin:.7rem 0 0"><span><b>${iv.filter(r => ['Open','In voorbereiding'].includes(reqStatus(r)[0])).length}</b> open of in voorbereiding</span><span style="${late.length ? 'color:var(--er)' : ''}"><b>${late.length}</b> termijn verstreken</span><span><b>${iv.filter(r => reqStatus(r)[0].includes('eantwoord')).length}</b> beantwoord</span><span style="${todo.length ? 'color:var(--wa)' : ''}"><b>${todo.length}</b> antwoord(en) nog te verwerken</span><span><b>${mtg.length}</b> gesprekken</span><span><b>${mtg.filter(m => !(m.verifyStatus || '').includes('akkoord') && !(m.verifyStatus || '').includes('correcties')).length}</b> verslag(en) niet bevestigd</span>${stale.length ? `<span style="color:var(--wa)"><b>${stale.length}</b> bevinding(en) met nieuwere informatie</span>` : ''}</div></div>${srcBox(SRC_COMM, 'vragen en gesprekken')}</div>`;
   const subnav = `<div class="subnav">${[['req', `📨 Informatievragen (${iv.length})`], ['mtg', `🗣 Gesprekken & afspraken (${mtg.length})`], ['tl', '🧾 Tijdlijn & herkomst']].map(([k, l]) => `<button data-act="comm-sub" data-k="${k}" class="${sub === k ? 'active' : ''}">${deEmoji(l)}</button>`).join('')}</div>`;
-  const demo = !DB.companies.some(c => c.id === 'demo2') && canEdit('company', {}) ? `<div class="note">Wil je de route eerst oefenen? ${btn('bo2-demo', '✨ Oefendossier bouwopdracht 2 (fictief) aanmaken', {}, 'sm wa w')} <span class="xs mu">— een aparte fictieve organisatie met een open vraag, een ontvangen en gecorrigeerd antwoord, en de aanpassing in het onderzoek en de bevinding.</span></div>` : '';
+  const demo = false ? `<div class="note">Wil je de route eerst oefenen? ${btn('bo2-demo', '✨ Oefendossier bouwopdracht 2 (fictief) aanmaken', {}, 'sm wa w')} <span class="xs mu">— een aparte fictieve organisatie met een open vraag, een ontvangen en gecorrigeerd antwoord, en de aanpassing in het onderzoek en de bevinding.</span></div>` : '';
   const warn = stale.length ? `<div class="warnbox" style="margin-bottom:.8rem"><b>Nieuwe informatie na de bevinding:</b> ${stale.map(f => `${lnk('view', esc(f.id), {ent:'finding', id:f.id})} (${newerInfo(f).map(a => a.id).join(', ')})`).join(' · ')}. Beoordeel of de bevinding moet worden aangepast en leg de verwerking vast bij het antwoord.</div>` : '';
   const fl = S.ivF || 'ALL', ivs = iv.filter(r => fl === 'ALL' || reqStatus(r)[0] === fl).sort((x, y) => (y.askedDate || '9').localeCompare(x.askedDate || '9'));
   const flt = `<select data-filter="ivF" style="width:auto;font-size:.8rem;height:30px"><option value="ALL">Alle vragen</option>${['In voorbereiding','Open','Termijn verstreken','Gedeeltelijk beantwoord','Beantwoord','Ingetrokken'].map(s => `<option${fl === s ? ' selected' : ''}>${s}</option>`).join('')}</select>`;
@@ -5147,7 +5147,7 @@ details.dd{position:relative}details.dd>summary{list-style:none;cursor:pointer;d
 /* ---------- A. uitleg per formulieronderdeel ---------- */
 const HELP = {
  /* auditformulier */
- 'audit:a-org':['Naam, sector en omvang komen uit het organisatieprofiel; die typ je hier niet opnieuw. Beschrijf alleen welke locaties of onderdelen onder déze audit vallen als dat kleiner is dan de hele organisatie. Vink «oefendossier» aan als het om fictieve gegevens gaat.', 'CISA 28e fig. 1.12 stap 1 «determine audit subject» (p. 54)'],
+ 'audit:a-org':['Naam, sector en omvang komen uit het organisatieprofiel; die typ je hier niet opnieuw. Beschrijf alleen welke locaties of onderdelen onder déze audit vallen als dat kleiner is dan de hele organisatie.', 'CISA 28e fig. 1.12 stap 1 «determine audit subject» (p. 54)'],
  'audit:a-client':['Wie geeft de opdracht en ontvangt het rapport? Vul naam, functie en aanleiding in. Kies daarna de soort opdracht en de mate van zekerheid: bij een audit geef je een oordeel met redelijke zekerheid, bij een review beperkte zekerheid, bij overeengekomen werkzaamheden alleen feitelijke bevindingen.', 'CISA 28e §1.1.5 (opdracht) · §1.9.6 (review, examination, agreed-upon procedures) · ISO 19011 §5.2'],
  'audit:a-team':['Wie voert de audit uit en met welke rol (lead auditor, co-auditor, reviewer)? Leg hier ook vast wie in de app eigenaar is en wie mag bewerken. Het auditplan bouwt op dit team voort; je hoeft het daar niet opnieuw te typen.', 'CISA 28e fig. 1.12 stap 4 (rollen) · ITAF 1204 (supervisie)'],
  'audit:a-acc':['Mag je deze opdracht aannemen? Bevestig dat het team onafhankelijk is (geen eigen werk toetsen, geen operationele rol), dat de klant integer is en dat je de kennis en capaciteit hebt. Noem bedreigingen voor je objectiviteit en wat je ertegen doet. Wie de functie van de auditafdeling in de organisatie positioneert, staat in het audit charter.', 'ITAF 1002–1003 (onafhankelijkheid en objectiviteit) · CISA 28e §1.1.3 (ethiek) · gastcollege Flynth slide 14 (fase 1)'],
@@ -7875,7 +7875,7 @@ MAN.push({id:'gebruik', t:'Handleiding', i:'📘', secs:[
   <li><b>Eén auditdossier per organisatie:</b> bovenaan staat het nummer van het auditdossier (bijvoorbeeld AUD-001). Alle schermen tonen het werk van die ene audit.</li>
   <li><b>Zoeken:</b> <kbd>Ctrl</kbd>+<kbd>K</kbd> zoekt in risico's, controls, tests, bewijs en bevindingen.</li></ol>`],
  ['De schermen in volgorde van de audit', () => `<table class="mtab"><tr><th>Scherm</th><th>Waarvoor</th><th>Wat je er doet</th><th></th></tr>${[
-   ['welcome', 'Overzicht', 'Stand van zaken', 'Zie wat er nog moet gebeuren, met de voortgangskaart richting het eindassessment (20 controlontwerpen, onderzochte controls, methoden, bevindingen).'],
+   ['welcome', 'Overzicht', 'Stand van zaken', 'Zie de stand van het auditdossier, de fase van de audit en wat er nog moet gebeuren.'],
    ['dossier', 'Auditdossier', 'Opdracht, planning en afsluiten', 'Bovenaan de stand van het dossier, van auditformulier tot archivering. Tabblad <i>Auditformulier</i>: aanleiding, doel, scope, toetsingskader (normenkader), onderzochte periode, auditrisico en materialiteit. Tabblad <i>Opdrachtbrief & plan</i>: opdrachtbrief, auditplan en (alleen bij een interne auditfunctie) het audit charter. Tabblad <i>Afsluiten & archiveren</i>: de afsluitchecklist.'],
    ['gov', 'Governance & beleid', 'Context van de auditee', 'Leg de governance-situatie en het beleid van de auditee vast (wat bestaat, wat ontbreekt).'],
    ['risks', "Risico's", 'Risicoanalyse', 'Beschrijf per risico gebeurtenis, gevolg, kans en impact (5 × 5), de bestaande beheersing en de behandeling met de voorgenomen Annex A-maatregelen.'],
@@ -9000,6 +9000,61 @@ function upd784() { if (!DB || DB.upd784) return; const done = [], now = new Dat
   if (done.length) setTimeout(() => { try { toast(`Update 7.8.4: ${done.join(', ')}. Herstelpunt gemaakt.`); render(); } catch (e) {} }, 3000); }
 upd784();
 { const l0 = load; load = function () { l0(); upd784(); }; }
+
+/* ===== 7.8.5 — Oefendossiers en voorbeelden weg; geen keuzeveld voor de audit meer (M, 14-12) =====
+   - Het ING-voorbeelddossier, de oefendossiers week 1.8 en bouwopdracht 2 (alleen de vaste ids ing, oef18, demo2) met alles wat eraan hangt
+     worden verwijderd, met herstelpunt vooraf en een regel in de audit trail. De drie fictieve ING-accounts gaan mee. Ze worden niet opnieuw aangemaakt.
+   - Weg: de kaart «Voortgang richting het eindassessment», de oefenknoppen op het startscherm, de markering «Tweede organisatie (assessment)»,
+     de proefsjablonen voor de oefendossiers en het vinkje «Oefendossier» in het auditformulier.
+   - Per organisatie is er één audit: het veld «Audit» staat nergens meer in beeld (het kreeg al automatisch AUD-xxx, maar de CSS toonde het toch),
+     en de keuzelijst met risico's noemt het auditnummer niet meer.
+   Forward (AUD-001, de 20 controls) en de andere echte organisaties blijven ongemoeid. Vlag DB.upd785. */
+const FICT785 = ['ing', 'oef18', 'demo2'];
+function upd785() { if (!DB || DB.upd785) return;
+  const X = new Set(FICT785.filter(id => DB.companies.some(c => c.id === id))), now = new Date().toISOString();
+  if (!X.size) { DB.upd785 = {ts:now, verwijderd:{}}; persist(); return; }
+  if (typeof vsSave === 'function') { try { vsSave('Automatisch vóór update 7.8.5 (oefendossiers en voorbeelden verwijderd, 14-12)', true); } catch (e) { console.warn(e); } }
+  const A = new Set(DB.audits.filter(a => X.has(a.companyId)).map(a => a.id)), n = {};
+  const SKIP = new Set(['log', 'users', 'devlog', 'versions']);
+  Object.keys(DB).forEach(k => { const v = DB[k]; if (!Array.isArray(v) || SKIP.has(k)) return;
+    const keep = v.filter(x => !(x && typeof x === 'object' && (X.has(x.companyId) || A.has(x.auditId) || (k === 'companies' && X.has(x.id)))));
+    if (keep.length !== v.length) { n[k] = v.length - keep.length; DB[k] = keep; } });
+  /* fictieve accounts die alleen bij deze dossiers hoorden */
+  const before = DB.users.length;
+  DB.users = DB.users.filter(u => !((u.orgs || []).length && (u.orgs || []).every(o => X.has(o)) && u.role !== 'teamlead'));
+  DB.users.forEach(u => { if (u.orgs) u.orgs = u.orgs.filter(o => !X.has(o)); });
+  if (DB.users.length !== before) n.users = before - DB.users.length;
+  log(`7.8.5: oefen- en voorbeelddossiers verwijderd (${[...X].join(', ')}): ${Object.entries(n).map(([k, c]) => `${c} ${k}`).join(', ')}`, 'company', [...X].join(','), null, {verwijderd:n});
+  DB.upd785 = {ts:now, verwijderd:n}; persist();
+  setTimeout(() => { try { toast('Update 7.8.5: oefendossiers en het ING-voorbeelddossier verwijderd. Herstelpunt gemaakt.'); if (S.company && !DB.companies.some(c => c.id === S.company)) ACT.companies && ACT.companies(); } catch (e) {} }, 2400);
+}
+/* niet opnieuw aanmaken (ook niet na «casus opnieuw laden») */
+ingDemo = function () { return null; };
+bo2Demo = function () { toast('De oefendossiers zijn uit de app gehaald.', 1); };
+ACT.oef18 = function () { toast('De oefendossiers zijn uit de app gehaald.', 1); };
+ACT['bo2-demo'] = function () { toast('De oefendossiers zijn uit de app gehaald.', 1); };
+upd785();
+{ const l0 = load; load = function () { l0(); upd785(); }; }
+
+/* eindassessmentkaart en proefsjablonen voor de oefendossiers */
+rubricCard = function () { return ''; };
+if (typeof PROOF_TPL === 'object') { delete PROOF_TPL.bo2peer; delete PROOF_TPL.w18check; }
+/* auditformulier: geen vinkje «Oefendossier» meer (een eerder gezet vinkje blijft zichtbaar zodat je het kunt uitzetten) */
+F.audit.forEach(s => { if (Array.isArray(s.f)) s.f = s.f.filter(f => f[0] !== 'sim'); });
+
+/* startscherm: geen oefenknoppen, geen oefensectie, geen assessmentmarkering */
+{ const rc = renderCompanies; renderCompanies = function () { rc(); try {
+  document.querySelectorAll('#resume .resume').forEach(d => { if (d.querySelector('[data-act="oef18"], [data-act="bo2-demo"]')) d.remove(); });
+  const ox = $('#oefenen'); if (ox) { ox.querySelectorAll('[data-act="oef18"], [data-act="bo2-demo"]').forEach(b => b.closest('.resume')?.remove()); if (!ox.querySelector('.company-card')) ox.remove(); }
+  document.querySelectorAll('#companies [title="Assessmenteis: een tweede organisatie"]').forEach(p => p.closest('div')?.remove());
+  } catch (e) { console.warn(e); } }; }
+
+/* één audit per organisatie: het auditveld nooit tonen, risico's zonder auditnummer */
+document.head.insertAdjacentHTML('beforeend', '<style>.fg[data-f="auditId"][hidden]{display:none!important}</style>');
+{ const r0 = FROM.risks; FROM.risks = function () { const L = r0(); return cAudits().length <= 1 ? L.map(([v, l]) => [v, String(l).replace(/ \(AUD-\d+\)$/, '')]) : L; }; }
+
+/* volgende acties: een gesignaleerd risico (7.8.3) is geen «risico zonder control» */
+{ const na = nextActions; nextActions = function () { const L = na(); try { return L.filter(x => { const m = /^(RSK-\d+) heeft geen control/.exec(x.t || ''); if (!m) return true; const r = DB.risks.find(y => y.id === m[1]); return !(r && typeof riskOut783 === 'function' && riskOut783(r)); }); } catch (e) { return L; } }; }
 </script>
 </body>
 </html>
