@@ -7688,7 +7688,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.head.insertAdjacentHTML('beforeend', `<style id="reqi-css">.reqi{display:inline-flex;align-items:center;justify-content:center;width:1.05rem;height:1.05rem;margin-left:.3rem;padding:0;border-radius:50%;border:1px solid var(--ln2);background:transparent;color:var(--mu);font:italic 700 .68rem/1 Georgia,serif;cursor:pointer;vertical-align:middle}
 .reqi.on{border-color:var(--er);color:var(--er)}.reqi:hover,.reqi:focus-visible{background:var(--p);border-color:var(--p);color:#fff}
 .reqbox{font-size:.74rem;line-height:1.45;margin:.15rem 0 .35rem;padding:.4rem .55rem;border-left:3px solid var(--p);background:var(--bg2,rgba(0,0,0,.03));border-radius:4px;color:var(--tx)}.reqbox div+div{margin-top:.2rem}</style>`);
-/* ===== Voorstel 2 (concept 14-12): review van de testprocedure sluit stap 1 af =====
+/* ===== Voorstel 2 (7.6.0): review van de testprocedure sluit stap 1 af =====
    Week 1.5: «één gereviewde en verbeterde testprocedure met naam van de reviewer en datum». Het plan is pas af als een ander het heeft gelezen. */
 RULES.push(['control', d => ix(d.status, 'tstatus') >= 1, {req:['designReviewer', 'designReviewDate', 'designReviewRes']}]);
 CHECKS.push(['control', d => ix(d.status, 'tstatus') < 1 || !/^Niet akkoord/.test(d.designReviewRes || ''),
@@ -7700,7 +7700,7 @@ if (typeof REQ_WHY !== 'undefined') {
 }
 /* de review hoort bij stap 1: ontbreekt hij bij «Plannen afgerond», dan telt stap 1 als «punt(en) open» */
 if (typeof DESIGN_SECS !== 'undefined' && Array.isArray(DESIGN_SECS) && !DESIGN_SECS.includes('s-peer')) DESIGN_SECS.push('s-peer');
-/* ===== Voorstel 3 (concept 14-12): ontbrekende casusbijlagen A1, A3–A6 in het bronregister =====
+/* ===== Voorstel 3 (7.6.0): ontbrekende casusbijlagen A1, A3–A6 in het bronregister =====
    Alleen wat op de bijlage zelf staat (titel, auteur, versie, datum). Status «Gepland»: wie en wanneer je hem kreeg,
    en wat hij wel en niet aantoont, vul je zelf in. Geen conclusies. */
 const CASUS_BIJLAGEN = [
@@ -7723,7 +7723,7 @@ function casusBijlagenMigrate() {
   persist();
 }
 casusBijlagenMigrate(); { const l0 = load; load = function () { l0(); casusBijlagenMigrate(); }; }
-/* ===== Voorstel 4 (concept 14-12): normenmapping als document (Word en Excel) =====
+/* ===== Voorstel 4 (7.6.0): normenmapping als document (Word en Excel) =====
    Slides week 2.3/2.4: «handleiding, methodologie en normenmapping». Per Annex A-maatregel: toetsingskader → risico → control →
    bevinding → opvolging, met daarnaast BIO2, Cbw/Cbb, NIS2-uitvoeringsverordening (EU) 2024/2690 en het ADR ITGC-kader.
    Alleen gegevens uit het dossier; de app trekt geen conclusies. */
@@ -7824,7 +7824,7 @@ ACT['nmap-xlsx'] = () => {
 /* knoppen op 7E Kruisverwijzingen en 7D Normenkader */
 { const x0 = VIEWS.xref; if (x0) VIEWS.xref = (...a) => card({t:'Normenmapping exporteren', i:'📤', p:'week 2.3 · handleiding, methodologie en normenmapping',
     body:`<p class="sm">Een document per audit met per Annex A-maatregel het toetsingskader, de gekoppelde risico's, controls, bevindingen en opvolging, plus BIO2, Cbw/Cbb, EU 2024/2690 en ADR ITGC. ${S.fAudit === 'ALL' ? 'Alle audits van deze organisatie.' : 'Alleen audit ' + esc(S.fAudit) + ' (kies bovenaan «Alle audits» voor alles).'}</p><div class="row" style="margin-top:.5rem">${btn('nmap-word', '📄 Word', {}, '')}${btn('nmap-xlsx', '📊 Excel', {}, '')}</div>`}) + x0(...a); }
-/* ===== Voorstel 1 (concept 14-12): handleiding, methodologie en werking — scherm «Handleiding» + export naar Word =====
+/* ===== Voorstel 1 (7.6.0): handleiding, methodologie en werking — scherm «Handleiding» + export naar Word =====
    Rubric 4 Documentatie (12 %): «maakt het gebruik, de werking en de gemaakte keuzes begrijpelijk en navolgbaar».
    Slide week 2.3: «handleiding, methodologie en normenmapping». De tekst beschrijft de app zoals hij is gebouwd;
    de Word-export is bedoeld om in eigen woorden aan te passen. */
@@ -7953,7 +7953,7 @@ ACT['man-word'] = () => {
 document.head.insertAdjacentHTML('beforeend', `<style id="manual-css">.manual h3{margin:1rem 0 .4rem;font-size:1rem}.manual h3:first-child{margin-top:0}.manual p,.manual li,.manual dd{font-size:.86rem;line-height:1.55}
 .manual ol,.manual ul{padding-left:1.2rem}.mtab{width:100%;border-collapse:collapse;font-size:.8rem;margin:.3rem 0}.mtab th,.mtab td{border:1px solid var(--ln2);padding:.35rem .5rem;vertical-align:top;text-align:left}.mtab th{background:var(--sf2,rgba(0,0,0,.04))}
 .mdl dt{font-weight:700;font-size:.86rem;margin-top:.5rem}.mdl dd{margin:.1rem 0 0 0}kbd{border:1px solid var(--ln2);border-radius:4px;padding:0 .3rem;font-size:.75rem}</style>`);
-/* ===== Voorstel 7 (concept 14-12): draaiboek voor de individuele demonstratie =====
+/* ===== Voorstel 7 (7.6.0): draaiboek voor de individuele demonstratie =====
    Rubric 6 Presentatie & verantwoording (10 %) en opdracht §5 «Wanneer is je product klaar?». De keten in de volgorde van de casus
    (norm → risico → control → test en bewijs → bevinding → aanbeveling → rapportage en opvolging), met de stand uit het dossier en
    knoppen die direct naar het goede scherm gaan. De app beoordeelt niets inhoudelijk; hij telt alleen wat er is vastgelegd. */
@@ -8009,7 +8009,7 @@ else { VIEWS.demo = () => `<div class="pagehead"><div><h1>Demo-draaiboek</h1><p>
 document.head.insertAdjacentHTML('beforeend', `<style id="demo-css">.demochain{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin-top:.5rem}.demochain>div{border:1px solid var(--ln2);border-radius:8px;padding:.35rem .55rem;min-width:90px}
 .demochain>i{color:var(--mu);font-style:normal}.demotab td{vertical-align:top}.demoprep{list-style:none;padding-left:0}.demoprep li{font-size:.86rem;margin:.25rem 0}
 .mtab{width:100%;border-collapse:collapse;font-size:.8rem}.mtab th,.mtab td{border:1px solid var(--ln2);padding:.35rem .5rem;text-align:left}</style>`);
-/* ===== Voorstel 5 (concept 14-12): reviewer voor de demonstratie =====
+/* ===== Voorstel 5 (7.6.0): reviewer voor de demonstratie =====
    Het vier-ogenprincipe blijft zoals het is (CISA 28e §1.9.4, ITAF 1204). Dit voorstel voegt alleen uitleg en een controle toe
    op het scherm Gebruikers & rechten, zodat je vóór de demonstratie een tweede account klaarzet. */
 { const u5 = VIEWS.users; if (u5) VIEWS.users = (...a) => {
