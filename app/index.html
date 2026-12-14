@@ -7716,7 +7716,7 @@ function casusBijlagenMigrate() {
   CASUS_BIJLAGEN.forEach(([a, title, author, edition, kw]) => {
     const re = new RegExp('bijlage\\s*' + a + '\\b', 'i');
     if (DB.sources.some(s => s.companyId === 'forward' && (re.test(s.locator || '') || re.test(s.title || '') || kw.test(s.title || '')))) return;
-    const s = {id:nextId('source'), kind:'Bewijsbron', title, author, edition, locator:'Casusdossier Forward BV, bijlage ' + a,
+    const s = {id:nextId('source'), kind:'Bewijsbron', title, author, edition, locator:'Bijlage ' + a,
       use:'', btype:'Document / beleid', reliab:'Intern – handmatig opgesteld', bstatus:'Gepland', obtainedFrom:'', obtainedDate:'', fileRef:'', companyId:'forward'};
     DB.sources.push(s); log('aangemaakt (casusbijlage ' + a + ')', 'source', s.id, {}, s); n++; });
   if (n) log('bijgewerkt (casusbijlagen toegevoegd aan het bronregister)', 'dossier', n + ' bron(nen)');
