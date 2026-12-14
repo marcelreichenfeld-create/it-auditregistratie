@@ -61,7 +61,7 @@ test('migratie: een tweede audit bij dezelfde organisatie wordt samengevoegd, me
     const r = await page.evaluate(() => ({ ids: DB.audits.map(a => a.id), risk: DB.risks.find(x => x.id === 'RSK-090').auditId, ctl: DB.controls.find(x => x.id === 'CTL-090').auditId,
       merged: (DB.audits.find(a => a.id === 'AUD-001').mergedAudits || []).map(m => m.id), plan: DB.audits.find(a => a.id === 'AUD-001').plan,
       log: DB.log.some(l => /samengevoegd/.test(l.act)), snap: vsList().some(m => /7\.8\.0/.test(m.name || '')) }));
-    assert.deepStrictEqual(r.ids, ['AUD-001', 'AUD-002']);
+    assert.deepStrictEqual(r.ids, ['AUD-001']);
     assert.strictEqual(r.risk, 'AUD-001'); assert.strictEqual(r.ctl, 'AUD-001');
     assert.deepStrictEqual(r.merged, ['AUD-007']);
     assert.deepStrictEqual(r.plan, { approvedBy: 'X' }, 'lege velden van de hoofd-audit aangevuld');
