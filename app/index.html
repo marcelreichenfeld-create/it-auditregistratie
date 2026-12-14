@@ -8748,70 +8748,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .subnav.dsub{margin-bottom:14px}
 @media print{.dstrip,.subnav.dsub{display:none}}
 </style>`);
-
-/* ===== 7.8.4 — Open punten review: RSK-013 gekoppeld aan CTL-030, test en conceptbevinding bij CTL-019 (M: «doe jij dat maar», 14-12) =====
-   - RSK-013 (uitval van de enige beheerder) krijgt geen 21e control: CTL-030 (A.5.23, beheer door CloudServe) hoort erbij, omdat het bestaande
-     vangnet van RSK-013 «CloudServe heeft back-up admin-toegang» is. RSK-004 houdt CTL-004, CTL-007 en CTL-025. Eén teststap en één regel benodigd bewijs erbij.
-   - CTL-019 (A.5.1, oordeel «Niet effectief» op bijlage A1): de uitgevoerde documentcontrole als test vastgelegd, plus een bevinding in status «Concept»
-     (wederhoor en managementreactie nog niet gedaan, geen streefdatum verzonnen).
-   Alleen als de velden nog de oorspronkelijke waarde hebben; herstelpunt vooraf; vlag DB.upd784; eenmalig. */
-function upd784() { if (!DB || DB.upd784) return; const done = [], now = new Date().toISOString(), nz = v => String(v ?? '').trim();
-  const aud = DB.audits.find(a => a.companyId === 'forward'); if (!aud) { DB.upd784 = {ts:now, aangepast:[]}; return; }
-  const ctl = k => DB.controls.find(c => c.auditId === aud.id && c.c20key === k);
-  let snap = false; const pre = () => { if (snap) return; snap = true; if (typeof vsSave === 'function') { try { vsSave('Automatisch vóór update 7.8.4 (RSK-013 en CTL-019, 14-12)', true); } catch (e) { console.warn(e); } } };
-  /* 1. RSK-013 ← CTL-030 */
-  const r13 = DB.risks.find(r => r.auditId === aud.id && r.splitFrom && /enige beheerder/.test(r.event || '')), c30 = ctl('C20-15');
-  if (r13 && c30 && c30.riskId === r13.splitFrom && !DB.controls.some(c => c.riskId === r13.id)) { pre(); const b = clone(c30);
-    c30.riskId = r13.id;
-    const S0 = '5. Leg per taak vast: belegd bij wie, bron, aangetoond ja/nee.';
-    if (nz(c30.steps).endsWith(S0)) c30.steps = c30.steps + '\n6. Stel vast of in het contract of de SLA is afgesproken dat CloudServe het beheer overneemt als Bram Visser uitvalt of vertrekt (casus p. 6: geen back-up of vervanger), en of die overname in 2025 is beproefd.';
-    if (/\[op te vragen\] Rapportages\/overleggen CloudServe 2025$/.test(nz(c30.evNeeded))) c30.evNeeded = c30.evNeeded + '\n[casus] p. 6: Bram Visser heeft als enige alle admin-rechten; geen back-up of vervanger';
-    if (!nz(c30.motivation)) c30.motivation = 'CloudServe heeft volledige admin-toegang tot AWS (casus §4, bijlage A10) en is daarmee het enige vangnet als Bram Visser uitvalt (RSK-013). Of die overname is afgesproken en werkt, is onbekend.';
-    c30.updated = now; log('7.8.4: gekoppeld aan RSK-013 (uitval enige beheerder); teststap overname bij uitval toegevoegd', 'control', c30.id, b, c30); done.push(`${c30.id} → ${r13.id}`);
-    const br = clone(r13); r13.proposedNorms = [...new Set([...(r13.proposedNorms || []), 'A.5.23'])];
-    if (/^Gelijk aan het inherente risico: er is nog geen control op getoetst\.$/.test(nz(r13.resWhy))) r13.resWhy = `Gelijk aan het inherente risico: ${c30.id} (afspraken met CloudServe over overname van het beheer) is nog niet getoetst.`;
-    r13.updated = now; log(`7.8.4: ${c30.id} (A.5.23) als control bij dit risico`, 'risk', r13.id, br, r13); done.push(`${r13.id} norm A.5.23`); }
-  /* 2. CTL-019: test en conceptbevinding */
-  const c19 = ctl('C20-01'), a1 = DB.sources.find(s => s.companyId === 'forward' && /^Bijlage A1/.test(s.title || '')), pol = DB.sources.find(s => s.companyId === 'forward' && /^Vastgesteld informatiebeveiligingsbeleid/.test(s.title || ''));
-  if (c19 && a1 && c19.oordeel === 'Niet effectief' && /bijlage A1/i.test(c19.result || '')) {
-    const by = c19.executedBy || c19.oordeelBy || '', day = c19.execDate || c19.oordeelDate || now.slice(0, 10), ev = [a1.id, ...(pol ? [pol.id] : [])];
-    let t = DB.tests.find(x => x.ctlId === c19.id);
-    if (!t) { pre(); t = {id:nextId('test'), auditId:aud.id, sim:false, status:'Afgerond', testId:'T02-A51-01', ctlId:c19.id, annexId:'A.5.1',
-      title:'Documentonderzoek informatiebeveiligingsbeleid (bijlage A1)', ttype:'Testgevallen: invoer → verwacht → werkelijk (week 1.7)',
-      goal:c19.testGoal || 'Vaststellen of er een vastgesteld en gecommuniceerd informatiebeveiligingsbeleid is.', periodFrom:c19.periodFrom || aud.periodFrom, periodTo:c19.periodTo || aud.periodTo,
-      steps:`1. Bijlage A1 (${a1.id}) inspecteren: versie, datum, opsteller, status en handtekeningvak van de directie.\n2. Vergelijken met het criterium: vastgesteld door de directie (datum en goedkeuring zichtbaar), gecommuniceerd, actuele reviewdatum.\n3. Nagaan of een vastgestelde versie is aangeleverd${pol ? ` (${pol.id})` : ''}.`,
-      normSrc:['BRN-001', 'BRN-002'].filter(i => DB.sources.some(s => s.id === i)), normLoc:c19.normRef || 'ISO/IEC 27001:2022 bijlage A, A.5.1; §5.2', criterion:c19.criterion, evNeeded:c19.evNeeded,
-      ruleYes:c19.ruleYes, ruleNo:c19.ruleNo, ruleInsuf:c19.ruleInsuf, execDate:day, executedBy:by, files:ev,
-      cases:[{type:'Positief (moet worden toegestaan)', input:'Bijlage A1: statusregel, versie en handtekeningvak van de directie', expected:'Beleid vastgesteld door de directie: datum van vaststelling en handtekening of besluit zichtbaar',
-        actual:'Versie 0.3 van 14-01-2025, opgesteld door Aisha Mahmoud; status «CONCEPT — Niet vastgesteld door directie»; handtekeningvak van de directie leeg', res:'Wijkt af', by, date:day, ev:a1.id, sim:false},
-       ...(pol ? [{type:'Positief (moet worden toegestaan)', input:'Informatieverzoek: de vastgestelde versie van het beleid', expected:'Een vastgestelde versie met datum van vaststelling wordt aangeleverd',
-        actual:'Geen vastgestelde versie aangeleverd', res:'Wijkt af', by, date:day, ev:pol.id, sim:false}] : [])],
-      fact:c19.result, meaning:'Er is geen vastgesteld beleid als basis voor de overige maatregelen, rollen en toetsing (RSK-008).',
-      oordeel:'Voldoet niet', oordeelWhy:'Beslisregel «voldoet niet»: aantoonbaar vastgesteld dat er geen door de directie goedgekeurd beleid is; bijlage A1 is een niet-vastgesteld concept.',
-      limitation:c19.resLimit || 'Niet vastgesteld: of de directie het concept na januari 2025 alsnog heeft vastgesteld.',
-      created:now, createdBy:'update 7.8.4'};
-      DB.tests.push(t); log('7.8.4: documentcontrole bijlage A1 vastgelegd als test bij ' + c19.id, 'test', t.id, null, t); done.push(`${t.id} bij ${c19.id}`); }
-    if (!DB.findings.some(f => f.ctlId === c19.id)) { pre();
-      const f = {id:nextId('finding'), auditId:aud.id, ctlId:c19.id, tests:[t.id], sim:false, origin:'Forward-casusfeit', fstatus:'Concept', wederhoor:'Nog niet besproken',
-        title:'Informatiebeveiligingsbeleid niet vastgesteld door de directie',
-        crit:c19.criterion, critSrc:['BRN-001', 'BRN-002'].filter(i => DB.sources.some(s => s.id === i)), critLoc:'ISO/IEC 27001:2022 bijlage A, A.5.1 en §5.2 · ISO/IEC 27002:2022 §5.1',
-        situation:`Het informatiebeveiligingsbeleid (bijlage A1, ${a1.id}) is versie 0.3 van 14-01-2025, opgesteld door Aisha Mahmoud, met de status «CONCEPT — Niet vastgesteld door directie»; het handtekeningvak van de directie is leeg. Een vastgestelde versie is opgevraagd en niet aangeleverd${pol ? ` (${pol.id})` : ''}.`,
-        testScope:`Documentonderzoek van het beleid zelf (bijlage A1) en van het informatieverzoek naar een vastgestelde versie, over 2025 (test ${t.id}). Bestaan en werking (bekendmaking aan medewerkers, periodieke beoordeling) zijn niet getoetst, omdat de opzet al ontoereikend is.`,
-        notEst:'Of de directie het concept na januari 2025 alsnog heeft vastgesteld, en of medewerkers het concept kennen of gebruiken.',
-        causeStatus:'Onbekend', cause:'', causeNext:'Interview met de directie en Aisha Mahmoud: waarom is het concept sinds januari 2025 niet vastgesteld, en wie is eigenaar van de goedkeuringsroute?',
-        effFact:'Forward werkte in 2025 zonder door de directie vastgesteld informatiebeveiligingsbeleid; het concept heeft geen formele status.',
-        effRisk:'Zonder vastgesteld beleid ontbreekt het kader waaruit rollen, maatregelen en toetsing volgen; maatregelen zoals toegangsbeheer en functiescheiding hebben geen vastgestelde basis en zijn niet tegen beleid te toetsen (RSK-008).',
-        rec:'Laat de directie het informatiebeveiligingsbeleid vaststellen (datum en handtekening of besluit), maak het bekend aan alle medewerkers en freelancers en leg een vaste herbeoordeling vast (bijvoorbeeld jaarlijks).',
-        recOwner:'Directie (vaststelling); security officer (voorbereiding en bekendmaking)', recResult:'Een door de directie vastgesteld en bekendgemaakt beleid met een eigenaar en een reviewdatum.', due:'',
-        fclass:'Major', fclassWhy:'Wezenlijke tekortkoming: de maatregel ontbreekt in vastgestelde vorm helemaal (geen afwijking binnen een verder werkend proces), en het beleid is de basis voor de overige maatregelen.',
-        prio:'Hoog', prioWhy:'Het beleid is de basis voor de andere maatregelen in deze audit (RSK-008); zonder vaststelling missen de overige verbeteringen hun kader.',
-        evUsed:ev, mgmtResp:'', mgmtAgree:'', created:now, createdBy:'update 7.8.4'};
-      DB.findings.push(f); log('7.8.4: conceptbevinding bij ' + c19.id + ' (wederhoor nog te doen)', 'finding', f.id, null, f); done.push(`${f.id} bij ${c19.id}`);
-      if (/^Nog geen advies: eerst de informatiebeperking oplossen/.test(nz(c19.fRec))) { const b = clone(c19); c19.fRec = `Zie ${f.id}: laat de directie het beleid vaststellen, bekendmaken en periodiek herbeoordelen.`; c19.updated = now; log('7.8.4: advies verwijst naar de bevinding', 'control', c19.id, b, c19); } } }
-  DB.upd784 = {ts:now, aangepast:done}; persist();
-  if (done.length) setTimeout(() => { try { toast(`Update 7.8.4: ${done.join(', ')}. Herstelpunt gemaakt.`); render(); } catch (e) {} }, 3000); }
-upd784();
-{ const l0 = load; load = function () { l0(); upd784(); }; }
 </script>
 <script>
 /* ===== 7.8.3 — Review overige schermen (2): beginpagina, controls & tests, bronnen, auditoordeel, auditketen, 14-12 =====
@@ -9014,6 +8950,56 @@ function upd783() { if (!DB || DB.upd783) return; const done = [], now = new Dat
   if (done.length) setTimeout(() => { try { toast(`Update 7.8.3: ${done.length} wijziging(en) uit de review doorgevoerd (o.a. scope, toetsingskader en dubbele maatregelen). Herstelpunt gemaakt.`); render(); } catch (e) {} }, 2800); }
 upd783();
 { const l0 = load; load = function () { l0(); upd783(); }; }
+
+/* ===== 7.8.4 — Open punt review: test en conceptbevinding bij CTL-019 (M: «doe jij dat maar», 14-12) =====
+   CTL-019 (A.5.1, oordeel «Niet effectief» op bijlage A1): de uitgevoerde documentcontrole als test vastgelegd, plus een bevinding in status «Concept»
+   (wederhoor en managementreactie nog niet gedaan, geen streefdatum verzonnen). RSK-013 blijft zoals M koos in 7.8.3: niet getoetst, gesignaleerd.
+   Herstelpunt vooraf; vlag DB.upd784; eenmalig. */
+function upd784() { if (!DB || DB.upd784) return; const done = [], now = new Date().toISOString(), nz = v => String(v ?? '').trim();
+  const aud = DB.audits.find(a => a.companyId === 'forward'); if (!aud) { DB.upd784 = {ts:now, aangepast:[]}; return; }
+  const ctl = k => DB.controls.find(c => c.auditId === aud.id && c.c20key === k);
+  let snap = false; const pre = () => { if (snap) return; snap = true; if (typeof vsSave === 'function') { try { vsSave('Automatisch vóór update 7.8.4 (bevinding CTL-019, 14-12)', true); } catch (e) { console.warn(e); } } };
+  /* CTL-019: test en conceptbevinding */
+  const c19 = ctl('C20-01'), a1 = DB.sources.find(s => s.companyId === 'forward' && /^Bijlage A1/.test(s.title || '')), pol = DB.sources.find(s => s.companyId === 'forward' && /^Vastgesteld informatiebeveiligingsbeleid/.test(s.title || ''));
+  if (c19 && a1 && c19.oordeel === 'Niet effectief' && /bijlage A1/i.test(c19.result || '')) {
+    const by = c19.executedBy || c19.oordeelBy || '', day = c19.execDate || c19.oordeelDate || now.slice(0, 10), ev = [a1.id, ...(pol ? [pol.id] : [])];
+    let t = DB.tests.find(x => x.ctlId === c19.id);
+    if (!t) { pre(); t = {id:nextId('test'), auditId:aud.id, sim:false, status:'Afgerond', testId:'T02-A51-01', ctlId:c19.id, annexId:'A.5.1',
+      title:'Documentonderzoek informatiebeveiligingsbeleid (bijlage A1)', ttype:'Testgevallen: invoer → verwacht → werkelijk (week 1.7)',
+      goal:c19.testGoal || 'Vaststellen of er een vastgesteld en gecommuniceerd informatiebeveiligingsbeleid is.', periodFrom:c19.periodFrom || aud.periodFrom, periodTo:c19.periodTo || aud.periodTo,
+      steps:`1. Bijlage A1 (${a1.id}) inspecteren: versie, datum, opsteller, status en handtekeningvak van de directie.\n2. Vergelijken met het criterium: vastgesteld door de directie (datum en goedkeuring zichtbaar), gecommuniceerd, actuele reviewdatum.\n3. Nagaan of een vastgestelde versie is aangeleverd${pol ? ` (${pol.id})` : ''}.`,
+      normSrc:['BRN-001', 'BRN-002'].filter(i => DB.sources.some(s => s.id === i)), normLoc:c19.normRef || 'ISO/IEC 27001:2022 bijlage A, A.5.1; §5.2', criterion:c19.criterion, evNeeded:c19.evNeeded,
+      ruleYes:c19.ruleYes, ruleNo:c19.ruleNo, ruleInsuf:c19.ruleInsuf, execDate:day, executedBy:by, files:ev,
+      cases:[{type:'Positief (moet worden toegestaan)', input:'Bijlage A1: statusregel, versie en handtekeningvak van de directie', expected:'Beleid vastgesteld door de directie: datum van vaststelling en handtekening of besluit zichtbaar',
+        actual:'Versie 0.3 van 14-01-2025, opgesteld door Aisha Mahmoud; status «CONCEPT — Niet vastgesteld door directie»; handtekeningvak van de directie leeg', res:'Wijkt af', by, date:day, ev:a1.id, sim:false},
+       ...(pol ? [{type:'Positief (moet worden toegestaan)', input:'Informatieverzoek: de vastgestelde versie van het beleid', expected:'Een vastgestelde versie met datum van vaststelling wordt aangeleverd',
+        actual:'Geen vastgestelde versie aangeleverd', res:'Wijkt af', by, date:day, ev:pol.id, sim:false}] : [])],
+      fact:c19.result, meaning:'Er is geen vastgesteld beleid als basis voor de overige maatregelen, rollen en toetsing (RSK-008).',
+      oordeel:'Voldoet niet', oordeelWhy:'Beslisregel «voldoet niet»: aantoonbaar vastgesteld dat er geen door de directie goedgekeurd beleid is; bijlage A1 is een niet-vastgesteld concept.',
+      limitation:c19.resLimit || 'Niet vastgesteld: of de directie het concept na januari 2025 alsnog heeft vastgesteld.',
+      created:now, createdBy:'update 7.8.4'};
+      DB.tests.push(t); log('7.8.4: documentcontrole bijlage A1 vastgelegd als test bij ' + c19.id, 'test', t.id, null, t); done.push(`${t.id} bij ${c19.id}`); }
+    if (!DB.findings.some(f => f.ctlId === c19.id)) { pre();
+      const f = {id:nextId('finding'), auditId:aud.id, ctlId:c19.id, tests:[t.id], sim:false, origin:'Forward-casusfeit', fstatus:'Concept', wederhoor:'Nog niet besproken',
+        title:'Informatiebeveiligingsbeleid niet vastgesteld door de directie',
+        crit:c19.criterion, critSrc:['BRN-001', 'BRN-002'].filter(i => DB.sources.some(s => s.id === i)), critLoc:'ISO/IEC 27001:2022 bijlage A, A.5.1 en §5.2 · ISO/IEC 27002:2022 §5.1',
+        situation:`Het informatiebeveiligingsbeleid (bijlage A1, ${a1.id}) is versie 0.3 van 14-01-2025, opgesteld door Aisha Mahmoud, met de status «CONCEPT — Niet vastgesteld door directie»; het handtekeningvak van de directie is leeg. Een vastgestelde versie is opgevraagd en niet aangeleverd${pol ? ` (${pol.id})` : ''}.`,
+        testScope:`Documentonderzoek van het beleid zelf (bijlage A1) en van het informatieverzoek naar een vastgestelde versie, over 2025 (test ${t.id}). Bestaan en werking (bekendmaking aan medewerkers, periodieke beoordeling) zijn niet getoetst, omdat de opzet al ontoereikend is.`,
+        notEst:'Of de directie het concept na januari 2025 alsnog heeft vastgesteld, en of medewerkers het concept kennen of gebruiken.',
+        causeStatus:'Onbekend', cause:'', causeNext:'Interview met de directie en Aisha Mahmoud: waarom is het concept sinds januari 2025 niet vastgesteld, en wie is eigenaar van de goedkeuringsroute?',
+        effFact:'Forward werkte in 2025 zonder door de directie vastgesteld informatiebeveiligingsbeleid; het concept heeft geen formele status.',
+        effRisk:'Zonder vastgesteld beleid ontbreekt het kader waaruit rollen, maatregelen en toetsing volgen; maatregelen zoals toegangsbeheer en functiescheiding hebben geen vastgestelde basis en zijn niet tegen beleid te toetsen (RSK-008).',
+        rec:'Laat de directie het informatiebeveiligingsbeleid vaststellen (datum en handtekening of besluit), maak het bekend aan alle medewerkers en freelancers en leg een vaste herbeoordeling vast (bijvoorbeeld jaarlijks).',
+        recOwner:'Directie (vaststelling); security officer (voorbereiding en bekendmaking)', recResult:'Een door de directie vastgesteld en bekendgemaakt beleid met een eigenaar en een reviewdatum.', due:'',
+        fclass:'Major', fclassWhy:'Wezenlijke tekortkoming: de maatregel ontbreekt in vastgestelde vorm helemaal (geen afwijking binnen een verder werkend proces), en het beleid is de basis voor de overige maatregelen.',
+        prio:'Hoog', prioWhy:'Het beleid is de basis voor de andere maatregelen in deze audit (RSK-008); zonder vaststelling missen de overige verbeteringen hun kader.',
+        evUsed:ev, mgmtResp:'', mgmtAgree:'', created:now, createdBy:'update 7.8.4'};
+      DB.findings.push(f); log('7.8.4: conceptbevinding bij ' + c19.id + ' (wederhoor nog te doen)', 'finding', f.id, null, f); done.push(`${f.id} bij ${c19.id}`);
+      if (/^Nog geen advies: eerst de informatiebeperking oplossen/.test(nz(c19.fRec))) { const b = clone(c19); c19.fRec = `Zie ${f.id}: laat de directie het beleid vaststellen, bekendmaken en periodiek herbeoordelen.`; c19.updated = now; log('7.8.4: advies verwijst naar de bevinding', 'control', c19.id, b, c19); } } }
+  DB.upd784 = {ts:now, aangepast:done}; persist();
+  if (done.length) setTimeout(() => { try { toast(`Update 7.8.4: ${done.join(', ')}. Herstelpunt gemaakt.`); render(); } catch (e) {} }, 3000); }
+upd784();
+{ const l0 = load; load = function () { l0(); upd784(); }; }
 </script>
 </body>
 </html>

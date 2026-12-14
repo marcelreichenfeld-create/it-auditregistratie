@@ -24,9 +24,9 @@ test('assessmentkaart: onderbouwde bevinding vraagt ook de oorzaak (of «onbeken
   try {
     await login(page); await company(page, 'forward');
     const r = await page.evaluate(() => { const a = cAudits()[0], base = {id:'BEV-T1', auditId:a.id, crit:'c', situation:'s', rec:'r', evUsed:['BRN-010'], effRisk:'g'};
-      DB.findings.push({...base}); const n1 = rubricStats().sound.length; DB.findings.pop();
-      DB.findings.push({...base, causeStatus:'Onbekend'}); const n2 = rubricStats().sound.length; DB.findings.pop(); return [n1, n2]; });
-    assert.deepStrictEqual(r, [0, 1]);
+      const n0 = rubricStats().sound.length; DB.findings.push({...base}); const n1 = rubricStats().sound.length - n0; DB.findings.pop();
+      DB.findings.push({...base, causeStatus:'Onbekend'}); const n2 = rubricStats().sound.length - n0; DB.findings.pop(); return [n1, n2]; });
+    assert.deepStrictEqual(r, [0, 1]); /* 7.8.4: BEV-003 telt zelf al mee, daarom het verschil */
   } finally { await browser.close(); }
 });
 
