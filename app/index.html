@@ -7698,6 +7698,8 @@ if (typeof REQ_WHY !== 'undefined') {
   REQ_WHY.designReviewDate = ['Een review telt alleen met naam en datum.', 'week 1.5 (naam van de reviewer en datum van de review)'];
   REQ_WHY.designReviewRes = ['Bij «Niet akkoord» is het plan nog niet af: eerst aanpassen en opnieuw laten reviewen.', 'week 1.5 (peer review en verbeteren)'];
 }
+/* de review hoort bij stap 1: ontbreekt hij bij «Plannen afgerond», dan telt stap 1 als «punt(en) open» */
+if (typeof DESIGN_SECS !== 'undefined' && Array.isArray(DESIGN_SECS) && !DESIGN_SECS.includes('s-peer')) DESIGN_SECS.push('s-peer');
 /* ===== Voorstel 3 (concept 14-12): ontbrekende casusbijlagen A1, A3–A6 in het bronregister =====
    Alleen wat op de bijlage zelf staat (titel, auteur, versie, datum). Status «Gepland»: wie en wanneer je hem kreeg,
    en wat hij wel en niet aantoont, vul je zelf in. Geen conclusies. */
