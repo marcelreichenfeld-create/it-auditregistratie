@@ -1,8 +1,8 @@
 {
- "version": "7.7.1",
+ "version": "7.7.2",
  "url": "index.html",
- "sha256": "e8a522e62f2dd805905b9d4251d7924cd1976665c577dfb6001ba3c19608e5de",
- "notes": "ISO-term naast het oordeel (voldoet, afwijking, geen conclusie), naast de bekende woorden Effectief, Gedeeltelijk effectief en Niet effectief.",
+ "sha256": "fb5ae3523e71d3a308f6ee6db11605777c2e9c07f2d23950dcef5d1808f2f1f6",
+ "notes": "Reviewpunten verwerkt in CTL-001, CTL-002 en CTL-003 (alleen velden die je nog niet zelf had gewijzigd; herstelpunt vooraf). Nieuwe grondslag documentatie-eis: wettelijke of contractuele eis.",
  "minShell": "7.1.0",
- "date": "2026-12-14T12:07:14.156Z"
+ "date": "2026-12-14T12:16:51.649Z"
 }

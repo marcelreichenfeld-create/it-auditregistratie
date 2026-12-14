@@ -94,3 +94,19 @@ test('ISO-term naast het oordeel', async () => {
     assert.deepStrictEqual(r, ['voldoet', 'afwijking', '', true]);
   } finally { await browser.close(); }
 });
+
+test('reviewpunten 7.7.2: past alleen ongewijzigde velden aan, één keer', async () => {
+  const { browser, page, errors } = await openApp();
+  try {
+    await page.evaluate(() => { DB.controls.forEach(x => REV772.forEach(r => { if (r[0] === x.c20key) x[r[1]] = r[2]; }));
+      DB.controls.find(x => x.c20key === 'C20-13').docAuth = 'EIGEN TEKST'; delete DB.upd772; persist(); });
+    await page.reload(); await page.waitForTimeout(1200);
+    const r = await page.evaluate(() => ({ u: DB.upd772, da: DB.controls.find(x => x.c20key === 'C20-13').docAuth, st: DB.controls.find(x => x.c20key === 'C20-13').steps, n: DB.log.length }));
+    assert.strictEqual(r.da, 'EIGEN TEKST', 'eigen wijziging blijft staan');
+    assert.deepStrictEqual(r.u.behouden, ['CTL-003 docAuth']);
+    assert.match(r.st, /^1\. Stel de volledigheid van de populatie vast/);
+    await page.reload(); await page.waitForTimeout(1200);
+    assert.strictEqual(await page.evaluate(() => DB.log.length), r.n, 'tweede start: niets opnieuw');
+    assert.deepStrictEqual(errors, []);
+  } finally { await browser.close(); }
+});

@@ -29,6 +29,7 @@ Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.j
 - Opzet, bestaan en werking alleen verplicht voor het toetsingsniveau van de audit; het eindoordeel noemt wat je hebt getoetst.
 - Steekproef: tabel 11 van de NEN-praktijkgids met een knop om n en tolerantie over te nemen.
 - Eenmalige overzetting met herstelpunt (uitvoerder «Voorbeelddossier» → jouw naam; «Overdracht» → «Vervolgstap of overdracht»). Terugzetten kan via Versies & herstel.
+- 7.7.2: reviewpunten verwerkt in CTL-001 (populatievolledigheid, bronnen voor SSH-sleutels en SSH-sessies, Forward-data in plaats van lesbestand), CTL-002 (beslisregel voor de opzet, feit zonder lesmateriaal, oorzaak naar de bevinding) en CTL-003 (volledigheid populatie, SLA-stap eruit, herkomst «eigen voorstel», echtheid via handtekening en ingangsdatum). Alleen velden die je nog niet zelf had gewijzigd; herstelpunt vooraf.
 - 7.7.1: naast het oordeel staat de ISO-term (voldoet, afwijking, geen conclusie).
 - Uitleg per veld: zie Uitleg_Controls_en_tests_invulvelden.docx (bijgewerkt naar 7.7).
 
