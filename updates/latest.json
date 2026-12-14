@@ -1,8 +1,8 @@
 {
- "version": "7.5.3",
+ "version": "7.6.0",
  "url": "index.html",
- "sha256": "ebc5c51e3ac31dfc34f4ea34f1686548282c001484c2805ecb72a2a382f2756c",
- "notes": "Forward-dossier: de 8 extra voorbeeldcontrols die niet in de 20 controlontwerpen zitten zijn verwijderd (niet als er een test of bevinding aan hangt); vooraf herstelpunt.",
+ "sha256": "eb5b363fedf06ad8ad7cf9ef7053804ce5d4848ce377daac994d8847dea5c191",
+ "notes": "Nieuw: Handleiding & methodiek (met Word-export en demo-draaiboek), normenmapping naar Word en Excel (7E), reviewer-uitleg bij Gebruikers. Review van de testprocedure is verplicht bij «Plannen afgerond». Casusbijlagen A3 en A6 in het bronregister.",
  "minShell": "7.1.0",
- "date": "2026-12-14T09:47:34.879Z"
+ "date": "2026-12-14T11:08:39.869Z"
 }

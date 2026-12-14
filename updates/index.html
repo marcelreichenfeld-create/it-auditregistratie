@@ -7688,6 +7688,340 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.head.insertAdjacentHTML('beforeend', `<style id="reqi-css">.reqi{display:inline-flex;align-items:center;justify-content:center;width:1.05rem;height:1.05rem;margin-left:.3rem;padding:0;border-radius:50%;border:1px solid var(--ln2);background:transparent;color:var(--mu);font:italic 700 .68rem/1 Georgia,serif;cursor:pointer;vertical-align:middle}
 .reqi.on{border-color:var(--er);color:var(--er)}.reqi:hover,.reqi:focus-visible{background:var(--p);border-color:var(--p);color:#fff}
 .reqbox{font-size:.74rem;line-height:1.45;margin:.15rem 0 .35rem;padding:.4rem .55rem;border-left:3px solid var(--p);background:var(--bg2,rgba(0,0,0,.03));border-radius:4px;color:var(--tx)}.reqbox div+div{margin-top:.2rem}</style>`);
+/* ===== Voorstel 2 (7.6.0): review van de testprocedure sluit stap 1 af =====
+   Week 1.5: «één gereviewde en verbeterde testprocedure met naam van de reviewer en datum». Het plan is pas af als een ander het heeft gelezen. */
+RULES.push(['control', d => ix(d.status, 'tstatus') >= 1, {req:['designReviewer', 'designReviewDate', 'designReviewRes']}]);
+CHECKS.push(['control', d => ix(d.status, 'tstatus') < 1 || !/^Niet akkoord/.test(d.designReviewRes || ''),
+  'De review van de testprocedure is «Niet akkoord». Pas de procedure aan en laat hem opnieuw reviewen voordat je «Plannen afgerond» kiest (week 1.5).', null, ['designReviewRes']]);
+if (typeof REQ_WHY !== 'undefined') {
+  REQ_WHY.designReviewer = ['Een andere auditor leest je testprocedure vóór de uitvoering: kan hij de test zonder mondelinge uitleg uitvoeren? Pas daarna is het plan af.', 'week 1.5 (gereviewde testprocedure met naam van de reviewer en datum) · ITAF 1204 (supervisie)'];
+  REQ_WHY.designReviewDate = ['Een review telt alleen met naam en datum.', 'week 1.5 (naam van de reviewer en datum van de review)'];
+  REQ_WHY.designReviewRes = ['Bij «Niet akkoord» is het plan nog niet af: eerst aanpassen en opnieuw laten reviewen.', 'week 1.5 (peer review en verbeteren)'];
+}
+/* de review hoort bij stap 1: ontbreekt hij bij «Plannen afgerond», dan telt stap 1 als «punt(en) open» */
+if (typeof DESIGN_SECS !== 'undefined' && Array.isArray(DESIGN_SECS) && !DESIGN_SECS.includes('s-peer')) DESIGN_SECS.push('s-peer');
+/* ===== Voorstel 3 (7.6.0): ontbrekende casusbijlagen A1, A3–A6 in het bronregister =====
+   Alleen wat op de bijlage zelf staat (titel, auteur, versie, datum). Status «Gepland»: wie en wanneer je hem kreeg,
+   en wat hij wel en niet aantoont, vul je zelf in. Geen conclusies. */
+const CASUS_BIJLAGEN = [
+  ['A1', 'Bijlage A1 – Informatiebeveiligingsbeleid (concept)', 'Aisha Mahmoud, Security Officer (Forward BV)', 'versie 0.3 (concept), 14 januari 2025', /(informatiebeveiligingsbeleid|IB-beleid).*concept|concept.*(informatiebeveiligingsbeleid|IB-beleid)/i],
+  ['A3', 'Bijlage A3 – Clean Desk Policy', 'Nina Koster, HR (Forward BV)', 'versie 1.0, 10 juni 2023', /clean\s*desk/i],
+  ['A4', 'Bijlage A4 – Privacyverklaring website forward.nl', 'Forward BV', 'laatst bijgewerkt september 2021', /privacyverklaring|privacy statement/i],
+  ['A5', 'Bijlage A5 – NDA-template (geheimhoudingsverklaring)', 'Forward BV', 'geen versie of datum vermeld', /\bNDA\b|geheimhouding/i],
+  ['A6', 'Bijlage A6 – Organigram (oude versie)', 'Forward BV', 'oude versie, geen datum vermeld', /organigram/i]];
+function casusBijlagenMigrate() {
+  if (!DB || DB.updBijl75) return; DB.updBijl75 = 1;
+  const fw = (DB.companies || []).find(c => c.id === 'forward'); if (!fw) return persist();
+  let n = 0;
+  CASUS_BIJLAGEN.forEach(([a, title, author, edition, kw]) => {
+    const re = new RegExp('bijlage\\s*' + a + '\\b', 'i');
+    if (DB.sources.some(s => s.companyId === 'forward' && (re.test(s.locator || '') || re.test(s.title || '') || kw.test(s.title || '')))) return;
+    const s = {id:nextId('source'), kind:'Bewijsbron', title, author, edition, locator:'Bijlage ' + a,
+      use:'', btype:'Document / beleid', reliab:'Intern – handmatig opgesteld', bstatus:'Gepland', obtainedFrom:'', obtainedDate:'', fileRef:'', companyId:'forward'};
+    DB.sources.push(s); log('aangemaakt (casusbijlage ' + a + ')', 'source', s.id, {}, s); n++; });
+  if (n) log('bijgewerkt (casusbijlagen toegevoegd aan het bronregister)', 'dossier', n + ' bron(nen)');
+  persist();
+}
+casusBijlagenMigrate(); { const l0 = load; load = function () { l0(); casusBijlagenMigrate(); }; }
+/* ===== Voorstel 4 (7.6.0): normenmapping als document (Word en Excel) =====
+   Slides week 2.3/2.4: «handleiding, methodologie en normenmapping». Per Annex A-maatregel: toetsingskader → risico → control →
+   bevinding → opvolging, met daarnaast BIO2, Cbw/Cbb, NIS2-uitvoeringsverordening (EU) 2024/2690 en het ADR ITGC-kader.
+   Alleen gegevens uit het dossier; de app trekt geen conclusies. */
+const NMAP_AUDITS = () => cAudits().filter(a => S.fAudit === 'ALL' || a.id === S.fAudit);
+function nmapRows(audits) {
+  const out = [];
+  audits.forEach(a => {
+    const ctls = DB.controls.filter(c => c.auditId === a.id), risks = DB.risks.filter(r => r.auditId === a.id), fnd = DB.findings.filter(f => f.auditId === a.id);
+    const ids = new Set([...(a.criteria || []).filter(id => NORM[id]?.type === 'AC'), ...ctls.flatMap(c => (c.annex || []).filter(id => NORM[id]?.type === 'AC')), ...risks.flatMap(r => (r.proposedNorms || []).filter(id => NORM[id]?.type === 'AC'))]);
+    [...ids].sort((x, y) => x.localeCompare(y, 'nl', {numeric:true})).forEach(id => {
+      const cs = ctls.filter(c => (c.annex || []).includes(id));
+      const rs = risks.filter(r => (r.proposedNorms || []).includes(id) || cs.some(c => c.riskId === r.id));
+      const fs = fnd.filter(f => cs.some(c => c.id === f.ctlId));
+      const x = typeof xrefOf === 'function' ? xrefOf(id) : {bio:[], iv:[], adr:[]};
+      out.push({audit:a.id, id, title:NORM[id]?.t || '', inKader:(a.criteria || []).includes(id),
+        risks:rs.map(r => `${r.id} ${r.event || ''}`.trim()), ctls:cs.map(c => `${c.id} · ${c.status || 'Niet gestart'} · ${c.oordeel || 'Nog geen oordeel'}`),
+        fnd:fs.map(f => `${f.id} ${f.fclass || ''} · ${f.fstatus || 'Concept'}${f.fuStat ? ' · opvolging: ' + f.fuStat : ''}`),
+        bio:x.bio.filter(b => b[0]).length, cbw:[...new Set(x.bio.map(b => b[1]).filter(Boolean))], cbb:[...new Set(x.bio.map(b => b[2]).filter(Boolean))], iv:x.iv, adr:x.adr,
+        status:!cs.length ? 'Geen control' : cs.every(c => FINAL.includes(c.oordeel)) ? 'Onderzocht' : cs.some(c => FINAL.includes(c.oordeel)) ? 'Deels onderzocht' : 'In onderzoek'});
+    });
+  });
+  return out;
+}
+const NMAP_COLS = ['Audit', 'Annex A', 'Titel', 'In toetsingskader', "Risico's", 'Controls (status · oordeel)', 'Bevindingen (classificatie · status · opvolging)', 'Stand', 'BIO2 (aantal)', 'Cbw', 'Cbb', 'EU 2024/2690', 'ADR ITGC'];
+const nmapCells = r => [r.audit, r.id, r.title, r.inKader ? 'Ja' : 'Nee', r.risks.join('\n'), r.ctls.join('\n'), r.fnd.join('\n') || '–', r.status, r.bio || '–', r.cbw.join(', ') || '–', r.cbb.join(', ') || '–', r.iv.join(', ') || '–', r.adr.join(', ') || '–'];
+
+/* ---- minimale .xlsx-schrijver (zip zonder compressie, gedeelde opmaak: kop vet, tekst laten teruglopen) ---- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255];
+  files.forEach(({name, data}) => { const nb = enc.encode(name), db = typeof data === 'string' ? enc.encode(data) : data, crc = crc32(db);
+    const lh = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0)]);
+    parts.push(lh, nb, db);
+    cen.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += lh.length + nb.length + db.length; });
+  const csize = cen.reduce((n, p) => n + p.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(csize), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...cen, end], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsxBlob(sheets) {
+  const x = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'})[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const sheetXml = sh => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+    + `<cols>${(sh.widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`
+    + sh.rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => typeof v === 'number' ? `<c r="${col(ci)}${ri + 1}" s="${ri ? 1 : 2}"><v>${v}</v></c>` : `<c r="${col(ci)}${ri + 1}" t="inlineStr" s="${ri ? 1 : 2}"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')}</row>`).join('')
+    + `</sheetData>${sh.rows.length > 1 ? `<autoFilter ref="A1:${col(sh.rows[0].length - 1)}${sh.rows.length}"/>` : ''}</worksheet>`;
+  const files = [
+    {name:'[Content_Types].xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {name:'_rels/.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${x(s.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${(() => { const dn = sheets.map((s, i) => s.rows.length > 1 ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${x(s.name.slice(0, 31))}'!$A$1:$${col(s.rows[0].length - 1)}$${s.rows.length}</definedName>` : '').join(''); return dn ? `<definedNames>${dn}</definedNames>` : ''; })()}</workbook>`},
+    {name:'xl/_rels/workbook.xml.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1D4ED8"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFD0D5DD"/></left><right style="thin"><color rgb="FFD0D5DD"/></right><top style="thin"><color rgb="FFD0D5DD"/></top><bottom style="thin"><color rgb="FFD0D5DD"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+    ...sheets.map((s, i) => ({name:`xl/worksheets/sheet${i + 1}.xml`, data:sheetXml(s)}))];
+  return zipStore(files);
+}
+const saveBlob = (blob, fn) => { const url = URL.createObjectURL(blob), el = Object.assign(document.createElement('a'), {href:url, download:fn}); document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+const nmapFile = ext => `${(company().name || 'audit').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_')}_normenmapping_${new Date().toISOString().slice(0, 10)}.${ext}`;
+/* Word-document (HTML in .doc) zonder afbeeldingen; liggend A4 */
+function wordHtmlBlob(title, body, landscape) {
+  const size = landscape ? 'size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:40pt 40pt 40pt 40pt' : 'size:595.3pt 841.9pt;margin:56pt 56pt 56pt 56pt';
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page WordSection1{${size}}div.WordSection1{page:WordSection1}${typeof WORD_CSS === 'string' ? WORD_CSS : ''}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #d0d5dd;padding:3pt 4pt;vertical-align:top;font-size:8.5pt}th{background:#1d4ed8;color:#fff;text-align:left}h1{font-size:16pt}h2{font-size:13pt;margin-top:14pt}h3{font-size:11pt}.mu{color:#667085}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+  return new Blob(['﻿' + html], {type:'application/msword'});
+}
+function nmapIntro(audits) {
+  return `<p>Per Annex A-maatregel uit het toetsingskader of uit de controls en risico's: welke risico's en controls eraan gekoppeld zijn, wat de stand van het onderzoek is, welke bevindingen eruit volgen en hoe die worden opgevolgd. Daarnaast de kruisverwijzingen naar BIO2, de Cyberbeveiligingswet (Cbw) en het Cyberbeveiligingsbesluit (Cbb), de NIS2-uitvoeringsverordening (EU) 2024/2690 en het ADR ITGC-kader.</p>
+  <p class="mu">Audit(s): ${audits.map(a => esc(a.id + ' ' + (a.title || ''))).join('; ')} · gegenereerd uit het auditdossier op ${esc(fmtTs(new Date()))} door ${esc(S.user || '')}. Kruisverwijzingen: ${esc(typeof XREF_SRC === 'string' ? XREF_SRC : '')}. Ter oriëntatie; de auditor toetst zelf of een verwijzing past bij de scope.</p>`;
+}
+ACT['nmap-word'] = () => {
+  const as = NMAP_AUDITS(); if (!as.length) return toast('Geen audit gevonden bij deze organisatie.', 1);
+  const rows = nmapRows(as), title = `Normenmapping – ${company().name || ''}`;
+  /* Word: zeven kolommen zodat de tabel ook staand past; kruisverwijzingen samen in één kolom */
+  const multi = as.length > 1, br = l => l.map(v => esc(v)).join('<br>') || '–';
+  const xr = r => [r.bio ? `BIO2: ${r.bio}` : '', r.cbw.length ? `Cbw ${r.cbw.join(', ')}` : '', r.cbb.length ? `Cbb ${r.cbb.join(', ')}` : '', r.iv.length ? `EU 2024/2690: ${r.iv.join(', ')}` : '', r.adr.length ? `ADR: ${r.adr.join(', ')}` : ''].filter(Boolean);
+  const tbl = `<table><colgroup><col width="15%"><col width="7%"><col width="22%"><col width="20%"><col width="13%"><col width="9%"><col width="14%"></colgroup><tr>${['Annex A-maatregel', 'In kader', "Risico's", 'Controls (status · oordeel)', 'Bevindingen', 'Stand', 'Kruisverwijzingen'].map(c => `<th>${esc(c)}</th>`).join('')}</tr>`
+    + rows.map(r => `<tr><td><b>${esc(r.id)}</b> ${esc(r.title)}${multi ? `<br><span class="mu">${esc(r.audit)}</span>` : ''}</td><td>${r.inKader ? 'Ja' : 'Nee'}</td><td>${br(r.risks.map(t => trunc(t, 90)))}</td><td>${br(r.ctls)}</td><td>${br(r.fnd)}</td><td>${esc(r.status)}</td><td>${br(xr(r))}</td></tr>`).join('') + '</table>';
+  const cnt = s => rows.filter(r => r.status === s).length;
+  const sum = `<p><b>${rows.length}</b> Annex A-maatregelen · onderzocht: ${cnt('Onderzocht')} · deels: ${cnt('Deels onderzocht')} · in onderzoek: ${cnt('In onderzoek')} · zonder control: ${cnt('Geen control')}.</p>`;
+  saveBlob(wordHtmlBlob(title, `<h1>${esc(title)}</h1>${nmapIntro(as)}${sum}${tbl}<p class="mu">De volledige kruisverwijzingen (alle 93 maatregelen, met de tekst van de BIO2-maatregelen) staan in de Excel-export.</p>`, false), nmapFile('doc'));
+  log('geëxporteerd (normenmapping, Word)', 'dossier', as.map(a => a.id).join(', ')); persist(); toast('Normenmapping geëxporteerd naar Word.');
+};
+ACT['nmap-xlsx'] = () => {
+  const as = NMAP_AUDITS(); if (!as.length) return toast('Geen audit gevonden bij deze organisatie.', 1);
+  const rows = nmapRows(as);
+  const all = (typeof CAT !== 'undefined' ? CAT.AC : []).map(n => { const x = xrefOf(n.id); return [n.id, n.t, x.bio.filter(b => b[0]).map(b => b[0]).join('\n') || '–', [...new Set(x.bio.map(b => b[1]).filter(Boolean))].join(', ') || '–', [...new Set(x.bio.map(b => b[2]).filter(Boolean))].join(', ') || '–', x.iv.join(', ') || '–', x.adr.map(k => `${k} ${XREF.ADR[k]?.t || ''}`.trim()).join('\n') || '–']; });
+  const info = [['Onderdeel', 'Toelichting'], ['Organisatie', company().name || ''], ['Audit(s)', as.map(a => a.id + ' ' + (a.title || '')).join('; ')], ['Gegenereerd', fmtTs(new Date()) + ' door ' + (S.user || '')],
+    ['Tabblad Normenmapping', 'Per Annex A-maatregel: toetsingskader → risico → control → bevinding → opvolging. Alleen gegevens uit het dossier.'],
+    ['Tabblad Kruisverwijzingen', 'Alle 93 Annex A-maatregelen met BIO2, Cbw, Cbb, EU 2024/2690 en ADR ITGC.'], ['Bron kruisverwijzingen', typeof XREF_SRC === 'string' ? XREF_SRC : ''], ['Let op', 'Ter oriëntatie; de auditor toetst zelf of een verwijzing past bij de scope van de audit.']];
+  const blob = xlsxBlob([
+    {name:'Normenmapping', rows:[NMAP_COLS, ...rows.map(nmapCells)], widths:[9, 8, 32, 11, 34, 38, 38, 14, 9, 14, 10, 12, 12]},
+    {name:'Kruisverwijzingen', rows:[['Annex A', 'Titel', 'BIO2-overheidsmaatregel(en)', 'Cbw', 'Cbb', 'EU 2024/2690', 'ADR ITGC'], ...all], widths:[8, 34, 60, 14, 10, 12, 30]},
+    {name:'Toelichting', rows:info, widths:[24, 100]}]);
+  saveBlob(blob, nmapFile('xlsx')); log('geëxporteerd (normenmapping, Excel)', 'dossier', as.map(a => a.id).join(', ')); persist(); toast('Normenmapping geëxporteerd naar Excel.');
+};
+/* knoppen op 7E Kruisverwijzingen en 7D Normenkader */
+{ const x0 = VIEWS.xref; if (x0) VIEWS.xref = (...a) => card({t:'Normenmapping exporteren', i:'📤', p:'week 2.3 · handleiding, methodologie en normenmapping',
+    body:`<p class="sm">Een document per audit met per Annex A-maatregel het toetsingskader, de gekoppelde risico's, controls, bevindingen en opvolging, plus BIO2, Cbw/Cbb, EU 2024/2690 en ADR ITGC. ${S.fAudit === 'ALL' ? 'Alle audits van deze organisatie.' : 'Alleen audit ' + esc(S.fAudit) + ' (kies bovenaan «Alle audits» voor alles).'}</p><div class="row" style="margin-top:.5rem">${btn('nmap-word', '📄 Word', {}, '')}${btn('nmap-xlsx', '📊 Excel', {}, '')}</div>`}) + x0(...a); }
+/* ===== Voorstel 1 (7.6.0): handleiding, methodologie en werking — scherm «Handleiding» + export naar Word =====
+   Rubric 4 Documentatie (12 %): «maakt het gebruik, de werking en de gemaakte keuzes begrijpelijk en navolgbaar».
+   Slide week 2.3: «handleiding, methodologie en normenmapping». De tekst beschrijft de app zoals hij is gebouwd;
+   de Word-export is bedoeld om in eigen woorden aan te passen. */
+const manGo = (tab, l) => btn('tab', l || '→ openen', {tab}, 'sm ghost');
+const MAN = [];
+MAN.push({id:'gebruik', t:'Handleiding', i:'📘', secs:[
+ ['Waarvoor is deze app?', `<p>Met IT-Auditregistratie bereid je een IT-audit voor, leg je het auditwerk vast, rapporteer je erover en volg je de bevindingen op. Alles staat in één dossier per organisatie. Elk onderdeel verwijst met een ID naar de rest (bijvoorbeeld AUD-001 → RSK-003 → CTL-011 → BRN-012 → BEV-001), zodat de hele keten van norm tot opvolging navolgbaar is.</p>
+  <p>De volgorde van werken volgt de keten uit de opdracht: <b>norm of criterium → risico → control → test en bewijs → bevinding → aanbeveling → rapportage en opvolging</b>.</p>`],
+ ['Starten', `<ol><li><b>Eerste keer:</b> kies een wachtwoord. Je krijgt een <b>herstelcode</b>; bewaar die. Daarmee zet je later zelf een nieuw wachtwoord als je het vergeet.</li>
+  <li><b>Organisatie kiezen:</b> linksonder bij <i>Organisaties</i>. Elke organisatie heeft een eigen dossier (bijvoorbeeld Forward BV).</li>
+  <li><b>Audit kiezen:</b> bovenaan staat een keuzelijst met de audits. «Alle audits» toont alles van deze organisatie.</li>
+  <li><b>Zoeken:</b> <kbd>Ctrl</kbd>+<kbd>K</kbd> zoekt in risico's, controls, tests, bewijs en bevindingen.</li></ol>`],
+ ['De schermen in volgorde van de audit', () => `<table class="mtab"><tr><th>Scherm</th><th>Waarvoor</th><th>Wat je er doet</th><th></th></tr>${[
+   ['welcome', 'Overzicht', 'Stand van zaken', 'Zie wat er nog moet gebeuren, met de voortgangskaart richting het eindassessment (20 controlontwerpen, onderzochte controls, methoden, bevindingen).'],
+   ['form', 'Auditformulier', 'Opdracht en planning', 'Leg aanleiding, doel, scope, toetsingskader (normenkader), onderzochte periode, auditrisico en materialiteit vast. Hier staan ook opdrachtbrief, auditcharter en auditplan.'],
+   ['dossier', 'Auditdossiers', 'Overzicht per audit', 'Bekijk de audits van de organisatie en sluit een audit af.'],
+   ['gov', 'Governance & beleid', 'Context van de auditee', 'Leg de governance-situatie en het beleid van de auditee vast (wat bestaat, wat ontbreekt).'],
+   ['risks', "Risico's", 'Risicoanalyse', 'Beschrijf per risico gebeurtenis, gevolg, kans en impact (5 × 5), de bestaande beheersing en de behandeling met de voorgenomen Annex A-maatregelen.'],
+   ['controls', 'Controls & tests', 'Auditwerk', 'Werk per control vier stappen af: 1 Plannen, 2 Uitvoeren, 3 Oordeel & bevinding, 4 Review. Informatievragen, antwoorden en gesprekken leg je hier ook vast.'],
+   ['library', 'Bronnen, bewijs & normen', 'Bewijs en normen', 'Het bronregister (normbronnen, methodiekbronnen, bewijsbronnen), het bewijsoverzicht, het normenkader en de kruisverwijzingen naar BIO2, Cbw en ADR ITGC, met de export van de normenmapping.'],
+   ['concl', 'Eindoordeel', 'Conclusie per audit', 'Het totaaloordeel over de audit en het sluitingsgesprek.'],
+   ['chain', 'Auditketen', 'Navolgbaarheid', 'Laat per norm zien welk risico, welke control, welk bewijs, welke bevinding en welke opvolging erbij horen.'],
+   ['report', 'Rapportage & afdrukken', 'Rapport', 'Maak een management-, bevindingen- of opvolgingsrapport uit de dossiergegevens. Afdrukken, PDF of Word.'],
+   ['trail', 'Audit trail', 'Wie deed wat', 'Elke wijziging met tijd, gebruiker en een hashketen die laat zien of er achteraf iets is veranderd.'],
+   ['versions', 'Versies & herstel', 'Herstelpunten', 'Maak een herstelpunt, zet een eerdere versie terug, of exporteer en importeer het dossier.'],
+   ['devwork', 'Werklog & proeven', 'Verantwoording van het bouwen', 'Je ontwikkelwerklog per week en de proeven en peer tests van de app.'],
+   ['users', 'Gebruikers & rechten', 'Accounts en rollen', 'Maak accounts aan voor teamleden, een reviewer of de auditklant (alleen lezen).']
+  ].map(([k, n, w, d]) => `<tr><td><b>${n}</b></td><td>${w}</td><td>${d}</td><td>${manGo(k)}</td></tr>`).join('')}</table>`],
+ ['Een control afwerken in vier stappen', `<ol><li><b>Plannen</b> (status «Niet gestart» → «Plannen afgerond»): koppeling aan audit en risico, Annex A-maatregel, kenmerken, criterium en beslisregels, benodigd bewijs, testmethode(n), teststappen, steekproefopzet, beperking en bronnen. Een medestudent reviewt de testprocedure. Pas dan is het plan af.</li>
+  <li><b>Uitvoeren</b> («Klaar voor uitvoering» → «In uitvoering»): vraag gegevens op (informatievraag, antwoord, gesprek), voer de teststappen uit, vul het steekproefwerkblad in en leg het bewijs vast in het bronregister.</li>
+  <li><b>Oordeel & bevinding</b> («Uitgevoerd»): beantwoord de vier kernvragen over het bewijs, trek per niveau (opzet, bestaan, werking) een conclusie, kies het eindoordeel en onderbouw het. Bij «Gedeeltelijk effectief» of «Niet effectief» maak je een bevinding.</li>
+  <li><b>Review</b> («Gereviewd»): een ander account tekent af (vier-ogenprincipe). Dan staat de control op ✓ Afgerond.</li></ol>
+  <p>De stappenbalk bovenaan de werkruimte laat zien waar een control staat. Bij elke stap toont de app wat nog nodig is.</p>`],
+ ['Verplichte velden, concept en «onbekend»', `<p>Een rode ster betekent: nu verplicht. Naast elk veld dat verplicht kan worden staat een <b>ⓘ</b>. Klik erop en je ziet wanneer het veld verplicht is, waarom, en volgens welke bron. Een rode ⓘ betekent: nu verplicht.</p>
+  <p>Weet je iets nog niet, dan heb je twee mogelijkheden: <b>«Toch opslaan als concept»</b> (de ontbrekende velden blijven gemarkeerd) of het veld markeren als <b>«onbekend»</b> met een reden. Verzin geen gegevens: wat niet is vastgesteld, leg je vast als «niet vastgesteld».</p>`],
+ ['Bewaren, back-ups en updates (Windows)', `<ul><li>Alles wordt automatisch bewaard in <code>%APPDATA%\\IT-Auditregistratie\\data</code> op deze computer. Bijlagen (screenshots, bestanden) staan in de map <code>bijlagen</code>.</li>
+  <li>De app maakt zelf back-ups: bij het starten en daarna hooguit één per 10 minuten (de laatste 50, plus één per dag gedurende 90 dagen). Via <i>Bestand</i> maak je er zelf een, zet je er een terug of open je de datamap.</li>
+  <li>Updates komen automatisch. Bij het starten kijkt de app of er een nieuwe versie is, controleert de vingerafdruk (SHA-256), maakt eerst een back-up en vraagt «Nu herladen». Via <i>Help › Terug naar ingebouwde versie</i> ga je terug.</li></ul>`],
+ ['Review en demonstratie met één persoon', `<p>Een control kan alleen op «Gereviewd» komen als een <b>ander account</b> aftekent. Werk je alleen, maak dan bij <i>Gebruikers & rechten</i> een account voor een medestudent met de rol <b>Reviewer</b>, of activeer het voorbeeldaccount «Sanne de Wit» en geef het een eigen wachtwoord. Log voor de review uit en in met dat account. Het vier-ogenprincipe is bewust niet te omzeilen (CISA 28e §1.9.4, ITAF 1204). ${manGo('users', '→ Gebruikers & rechten')}</p>`]
+]});
+MAN.push({id:'methode', t:'Methodologie', i:'🧭', secs:[
+ ['Uitgangspunt', `<p>De app volgt een <b>risicogebaseerde IT-audit</b>. Het proces komt uit de NEN-praktijkgids ISO 19011 (audit initiëren, voorbereiden, uitvoeren, rapporteren, afronden en opvolgen) en uit hoofdstuk 1 van het CISA Review Manual 28e (planning, controls, auditprogramma, testen en steekproeven, bewijs, data-analyse, rapportage, kwaliteit). Het normenkader is ISO/IEC 27001:2022 bijlage A met de toelichting uit ISO/IEC 27002:2022, aangevuld met het NOREA Privacy Control Framework. BIO2, de Cyberbeveiligingswet (NIS2) en het ADR ITGC-kader dienen als kruisverwijzing.</p>`],
+ ['Fasen en waar ze in de app staan', `<table class="mtab"><tr><th>Fase</th><th>Wat gebeurt er</th><th>In de app</th><th>Bron</th></tr>
+  <tr><td>1. Opdracht en planning</td><td>Aanleiding, doel, scope, toetsingskader, periode; inschatting van auditrisico (inherent risico, controlrisico, detectierisico) en materialiteit.</td><td>Auditformulier</td><td>CISA 28e §1.3, §1.5 · NEN-praktijkgids h5–6</td></tr>
+  <tr><td>2. Risicoanalyse</td><td>Risico's met kans × impact (5 × 5), bestaande beheersing, behandeling en voorgenomen Annex A-maatregelen.</td><td>Risico's</td><td>ISO 31000 §6.4–6.5 · ISO/IEC 27005 · CISA 28e §1.3.4–1.3.6</td></tr>
+  <tr><td>3. Ontwerp van de test</td><td>Per control: criterium, beslisregels vooraf, testmethode, genummerde stappen, steekproefopzet, mogelijke beperking, bronnen; review door een collega.</td><td>Controls & tests › stap 1</td><td>CISA 28e §1.5.3 (auditprogramma), §1.6.2 (steekproeven) · NEN-praktijkgids §6.5.3–6.5.4 · lesweek 1.5–1.6</td></tr>
+  <tr><td>4. Uitvoering en bewijs</td><td>Opvragen, testen, steekproefwerkblad, bewijs vastleggen met herkomst en aard; toetsen of het bewijs voldoende, relevant en betrouwbaar is.</td><td>Controls & tests › stap 2 · Bronnen & bewijs</td><td>CISA 28e §1.6–1.8 · NEN-praktijkgids §7.4</td></tr>
+  <tr><td>5. Oordeel</td><td>Per niveau (opzet → bestaan → werking) een conclusie; het eindoordeel volgt uit het zwakste niveau en uit de beslisregels.</td><td>Controls & tests › stap 3</td><td>CISA 28e §1.6.1 · NEN-praktijkgids §7.6 · lesweek 1.5–1.6</td></tr>
+  <tr><td>6. Bevindingen</td><td>Criterium, situatie, oorzaak, gevolg en aanbeveling; classificatie en prioriteit; reactie van het management (wederhoor).</td><td>Controls & tests › stap 3 (Bevindingen)</td><td>NEN-praktijkgids §7.5 · CISA 28e §1.9.1</td></tr>
+  <tr><td>7. Rapportage</td><td>Rapport uit de geregistreerde gegevens; sluitingsgesprek.</td><td>Eindoordeel · Rapportage</td><td>CISA 28e §1.9.2–1.9.3 · NEN-praktijkgids §7.7, §8.1</td></tr>
+  <tr><td>8. Opvolging</td><td>Per bevinding de opvolging met eigenaar, termijn en status, tot verificatie en sluiting.</td><td>Bevindingen · Rapportage (opvolgingsrapport)</td><td>CISA 28e §1.9.5 · NEN-praktijkgids h9</td></tr>
+  <tr><td>9. Kwaliteit</td><td>Review door een tweede persoon, audit trail en versiebeheer.</td><td>Review · Audit trail · Versies</td><td>CISA 28e §1.9.4, §1.10 · ITAF 1204</td></tr></table>`],
+ ['Kernbegrippen', `<dl class="mdl"><dt>Status en oordeel</dt><dd>De status zegt hoe ver je bent (Niet gestart … Gereviewd). Het oordeel zegt wat je hebt vastgesteld. Het zijn twee aparte gegevens.</dd>
+  <dt>Opzet, bestaan, werking</dt><dd>Opzet: is de control passend ontworpen? Bestaan: is hij op één moment aantoonbaar ingevoerd? Werking: heeft hij over de hele periode gewerkt? «Effectief» kan alleen als alle drie effectief zijn.</dd>
+  <dt>Beslisregels vooraf</dt><dd>Wanneer is de control effectief, niet effectief of niet te beoordelen? Dat leg je vast in het plan, vóór je bewijs ziet.</dd>
+  <dt>Normbron, methodiekbron, bewijsbron</dt><dd>Wat toets je, hoe onderzoek je het, wat tref je aan. Elke control verwijst naar bron-ID's met een concrete vindplaats.</dd>
+  <dt>Aard van het bewijs</dt><dd>Beschrijving (onderbouwt opzet), configuratie (bestaan op één moment) of werking (gedrag in de praktijk).</dd>
+  <dt>Informatiebeperking</dt><dd>Ontbreekt bewijs, dan registreer je een beperking en kies je «Niet te beoordelen» of «Aanvullend toetsen». Een ontbrekend document bewijst niet automatisch dat de control faalt.</dd>
+  <dt>Herbeoordeling</dt><dd>Komt er na een conclusie nieuwe informatie, dan leg je vast waarom je de conclusie wijzigt of handhaaft. De eerdere conclusie blijft bewaard.</dd></dl>`],
+ ['Grenzen van deze audit', `<p>Het gaat om een fictieve onderwijscasus. Er worden geen echte interviews of gesprekken gehouden; alleen de casusinformatie en de bijlagen zijn bewijs. Wat de casus niet vermeldt, staat als «niet vastgesteld». De app trekt zelf geen conclusies: oordelen, bevindingen en aanbevelingen zijn het werk van de auditor.</p>`]
+]});
+MAN.push({id:'werking', t:'Werking & ontwerpkeuzes', i:'⚙️', secs:[
+ ['Opbouw', `<ul><li><b>Windows-programma</b> (Electron). De gebruikersinterface is één HTML-bestand; het programmadeel regelt opslag, back-ups en updates.</li>
+  <li><b>Lokaal, geen cloud.</b> Het dossier staat op de eigen computer. De app maakt geen netwerkverbindingen, behalve de controle op updates bij het starten.</li>
+  <li><b>Updates</b> komen uit de GitHub-repository en worden alleen geladen als de SHA-256-vingerafdruk klopt, na een automatische back-up.</li></ul>`],
+ ['Gegevensmodel', `<table class="mtab"><tr><th>Onderdeel</th><th>ID</th><th>Koppelt aan</th></tr>
+  <tr><td>Organisatie</td><td>–</td><td>heeft eigen audits, risico's, controls, bronnen</td></tr>
+  <tr><td>Audit</td><td>AUD</td><td>toetsingskader (Annex A), periode, team</td></tr>
+  <tr><td>Risico</td><td>RSK</td><td>audit; voorgenomen Annex A-maatregelen</td></tr>
+  <tr><td>Control</td><td>CTL</td><td>audit, risico, Annex A (en PCF), bronnen, bewijs, informatievragen</td></tr>
+  <tr><td>Controltest</td><td>TST</td><td>control; normkaart, uitvoering, uitkomst</td></tr>
+  <tr><td>Bron / bewijs</td><td>BRN</td><td>controls (bron of bewijs), bijlagen met SHA-256</td></tr>
+  <tr><td>Informatievraag, antwoord, gesprek</td><td>IV, ANT, GV</td><td>audit en controls</td></tr>
+  <tr><td>Bevinding</td><td>BEV</td><td>control, gebruikt bewijs, aanbeveling, opvolging</td></tr>
+  <tr><td>Gebruiker en audit trail</td><td>–</td><td>elke wijziging: wie, wat, wanneer, hashketen</td></tr></table>`],
+ ['Beveiliging en integriteit', `<ul><li>Wachtwoorden worden niet opgeslagen, alleen een PBKDF2-SHA256-afleiding (600.000 iteraties). Met een herstelcode zet je zelf een nieuw wachtwoord.</li>
+  <li>Rollen bepalen wat je mag (teamleider, auditor, co-auditor, reviewer, auditklant). Een reviewer kan lezen en aftekenen, een auditklant alleen lezen. Aftekenen kan nooit door de uitvoerder zelf.</li>
+  <li>De audit trail is een hashketen: elke regel bevat de hash van de vorige. Achteraf wijzigen valt op.</li>
+  <li>Herstelpunten, automatische back-ups en een back-up vóór elke update voorkomen gegevensverlies.</li>
+  <li>Het venster draait in een afgeschermde omgeving (sandbox, content security policy zonder netwerktoegang).</li></ul>`],
+ ['Ontwerpkeuzes', `<table class="mtab"><tr><th>Keuze</th><th>Waarom</th></tr>
+  <tr><td>Eén dossier per organisatie, onderdelen gekoppeld met ID's</td><td>De keten van norm tot opvolging moet terug te vinden zijn (opdracht §1, rubric 2).</td></tr>
+  <tr><td>Vaste stappen met verplichte velden per stap</td><td>Wat in een stap nodig is, moet er zijn voor de volgende stap (CISA 28e §1.5.3: het auditprogramma ligt vast vóór het veldwerk). De ⓘ laat per veld zien waarom.</td></tr>
+  <tr><td>Status en oordeel apart</td><td>Hoe ver je bent zegt niets over wat je hebt vastgesteld (lesweek 1.5).</td></tr>
+  <tr><td>Eén bronregister voor normen, methodiek en bewijs</td><td>Eén bewijsstuk kan meerdere controls onderbouwen en is altijd herleidbaar naar herkomst en vindplaats.</td></tr>
+  <tr><td>Concept opslaan en «onbekend» markeren</td><td>Een onvolledige registratie blijft bruikbaar zonder dat er gegevens verzonnen worden.</td></tr>
+  <tr><td>Review alleen door een ander account</td><td>Vier-ogenprincipe (CISA 28e §1.9.4, ITAF 1204).</td></tr>
+  <tr><td>Lokaal bewaren met automatische back-ups</td><td>Auditgegevens zijn vertrouwelijk; geen afhankelijkheid van een netwerk of cloud.</td></tr>
+  <tr><td>Rapport en normenmapping uit de dossiergegevens</td><td>Wat in het rapport staat, staat ook in het dossier (geen losse tekst die afwijkt).</td></tr></table>
+  <p class="xs mu">Dit zijn de keuzes zoals ze in de app zijn gebouwd. Pas ze in de Word-export aan in je eigen woorden: je moet ze bij de demonstratie zelf kunnen uitleggen.</p>`]
+]});
+MAN.push({id:'velden', t:'Verplichte velden', i:'✳️', secs:[
+ ['Wanneer is een veld van een control verplicht, en waarom?', () => {
+   if (typeof REQ_WHY === 'undefined' || typeof reqScan !== 'function') return '<p>Niet beschikbaar.</p>';
+   const sc = reqScan({id:'X', status:'Niet gestart'}), lab = {}; fieldsOf(F.control).forEach(f => lab[f[0]] = f[1]); const seen = new Set();
+   const rows = Object.keys(REQ_WHY).filter(k => lab[k] && REQ_WHY[k]).filter(k => { const w = REQ_WHY[k]; if (seen.has(w)) return false; seen.add(w); return true; })
+     .map(k => { const t = reqInfoText(sc, k).split('\n'); return `<tr><td><b>${esc(lab[k])}</b></td><td>${esc(t[0])}</td><td>${esc(REQ_WHY[k][0])}</td><td class="xs">${esc(REQ_WHY[k][1])}</td></tr>`; }).join('');
+   return `<p>Dezelfde uitleg staat achter de ⓘ bij elk veld. «Wanneer» rekent de app uit met dezelfde regels als bij Opslaan.</p><table class="mtab"><tr><th>Veld</th><th>Wanneer</th><th>Waarom</th><th>Bron</th></tr>${rows}</table>`; }]
+]});
+/* Word-export: zelfstandig, zodat dit voorstel ook zonder voorstel 4 werkt */
+function manWordSave(title, body, fn) {
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page WordSection1{size:595.3pt 841.9pt;margin:56pt 56pt 56pt 56pt}div.WordSection1{page:WordSection1}${typeof WORD_CSS === 'string' ? WORD_CSS : ''}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #d0d5dd;padding:3pt 4pt;vertical-align:top;font-size:9pt}th{background:#1d4ed8;color:#fff;text-align:left}h1{font-size:16pt}h2{font-size:13pt}h3{font-size:11.5pt;margin-top:12pt}.mu,.xs{color:#667085}dt{font-weight:bold;margin-top:6pt}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+  const url = URL.createObjectURL(new Blob(['\ufeff' + html], {type:'application/msword'})), el = Object.assign(document.createElement('a'), {href:url, download:fn});
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+const manSec = ([t, b]) => `<h3>${esc(t)}</h3>${typeof b === 'function' ? b() : b}`;
+VIEWS.manual = function () {
+  const sub = MAN.some(m => m.id === S.manSub) ? S.manSub : MAN[0].id, m = MAN.find(x => x.id === sub);
+  return `<div class="pagehead"><div><h1>Handleiding & methodiek</h1><p>Hoe je de app gebruikt, welke auditmethode erin zit, hoe hij werkt en waarom hij zo is gebouwd. Met één klik naar Word om in te leveren en in eigen woorden aan te passen.</p></div><div class="row">${btn('man-word', '📄 Alles naar Word', {}, 'pr')}</div></div>
+    <div class="subnav">${MAN.map(x => `<button data-act="man-sub" data-sub="${x.id}" class="${x.id === sub ? 'active' : ''}">${x.i} ${esc(x.t)}</button>`).join('')}</div>`
+    + card({t:m.t, i:m.i, body:`<div class="manual">${m.secs.map(manSec).join('')}</div>`});
+};
+ACT['man-sub'] = ({sub}) => { S.manSub = sub; render(); };
+ACT['man-word'] = () => {
+  const strip = h => h.replace(/<button[\s\S]*?<\/button>/g, '').replace(/<th><\/th>|<td><\/td>/g, '');
+  const ver = (document.getElementById('app-ver')?.textContent || '').trim();
+  let body; window.MAN_WORD = 1; /* schermen die het weten, maken dan een versie zonder knoppen en klikteksten */
+  try { body = `<h1>Handleiding en methodiek – IT-Auditregistratie</h1><p class="mu">${ver ? esc(ver) + ' van de app · ' : ''}${esc(company().name || '')} · gegenereerd op ${esc(fmtTs(new Date()))}. Concept: pas aan in eigen woorden.</p>`
+    + MAN.map((m, i) => `<h1 style="page-break-before:always">${i + 1}. ${esc(m.t)}</h1>` + m.secs.map(s => strip(manSec(s))).join('')).join(''); } finally { window.MAN_WORD = 0; }
+  manWordSave('Handleiding en methodiek', body, `Handleiding_IT-Auditregistratie_${new Date().toISOString().slice(0, 10)}.doc`);
+  log('geëxporteerd (handleiding, Word)', 'dossier', ''); persist(); toast('Handleiding geëxporteerd naar Word.');
+};
+{ const i = TABS.findIndex(x => x[0] === 'users'); TABS.splice(i + 1, 0, ['manual', 'info', '0', 'Handleiding & methodiek', 'Controle & beheer']); TABS.forEach((t, n) => { t[2] = String(n + 1); }); }
+document.head.insertAdjacentHTML('beforeend', `<style id="manual-css">.manual h3{margin:1rem 0 .4rem;font-size:1rem}.manual h3:first-child{margin-top:0}.manual p,.manual li,.manual dd{font-size:.86rem;line-height:1.55}
+.manual ol,.manual ul{padding-left:1.2rem}.mtab{width:100%;border-collapse:collapse;font-size:.8rem;margin:.3rem 0}.mtab th,.mtab td{border:1px solid var(--ln2);padding:.35rem .5rem;vertical-align:top;text-align:left}.mtab th{background:var(--sf2,rgba(0,0,0,.04))}
+.mdl dt{font-weight:700;font-size:.86rem;margin-top:.5rem}.mdl dd{margin:.1rem 0 0 0}kbd{border:1px solid var(--ln2);border-radius:4px;padding:0 .3rem;font-size:.75rem}</style>`);
+/* ===== Voorstel 7 (7.6.0): draaiboek voor de individuele demonstratie =====
+   Rubric 6 Presentatie & verantwoording (10 %) en opdracht §5 «Wanneer is je product klaar?». De keten in de volgorde van de casus
+   (norm → risico → control → test en bewijs → bevinding → aanbeveling → rapportage en opvolging), met de stand uit het dossier en
+   knoppen die direct naar het goede scherm gaan. De app beoordeelt niets inhoudelijk; hij telt alleen wat er is vastgelegd. */
+function demoData() {
+  const as = cAudits().filter(a => S.fAudit === 'ALL' || a.id === S.fAudit), ids = new Set(as.map(a => a.id));
+  const cs = DB.controls.filter(c => ids.has(c.auditId)), rs = DB.risks.filter(r => ids.has(r.auditId)), fs = DB.findings.filter(f => ids.has(f.auditId));
+  const src = DB.sources.filter(s => s.companyId === S.company && s.kind === 'Bewijsbron'), got = src.filter(s => ['Ontvangen', 'Geverifieerd'].includes(s.bstatus));
+  const st = c => ix(c.status, 'tstatus'), crit = new Set(as.flatMap(a => (a.criteria || []).filter(id => NORM[id]?.type === 'AC')));
+  const neg = cs.filter(c => NEG.includes(c.oordeel)), negNoF = neg.filter(c => !fs.some(f => f.ctlId === c.id));
+  const others = (DB.users || []).filter(u => u.active !== false && u.name !== S.user && u.username !== S.user && (typeof SIGN_ROLES !== 'undefined' ? SIGN_ROLES : ['reviewer', 'manager', 'teamlead']).includes(u.role) && (u.role === 'teamlead' || (u.orgs || []).includes(S.company)));
+  const tv = typeof trailVerify === 'function' ? trailVerify() : null;
+  /* voorbeeldketen: de control die het verst is, bij voorkeur met een bevinding */
+  const score = c => st(c) * 10 + (fs.some(f => f.ctlId === c.id) ? 5 : 0) + ((c.evidence || []).length ? 2 : 0) - (negNoF.includes(c) ? 8 : 0);
+  const ex = [...cs].sort((a, b) => score(b) - score(a))[0];
+  return {as, cs, rs, fs, src, got, st, crit, neg, negNoF, others, tv, ex};
+}
+const demoPill = (ok, warn) => ok ? '<span class="pill ok">✓ klaar</span>' : warn ? '<span class="pill wa">! aandacht</span>' : '<span class="pill gr">○ nog niet</span>';
+function demoSteps(D) {
+  const n = (l, f) => l.filter(f).length, go7 = (tab, l) => btn('tab', l, {tab}, 'sm');
+  return [
+   ['1', 'Opdracht en normenkader', D.as.length && D.as.every(a => a.goal && (a.scopeIn || a.object) && (a.criteria || []).length), false,
+    `${D.as.length} audit(s); toetsingskader met ${D.crit.size} Annex A-maatregel(en).`, 'Laat aanleiding, doel, scope, periode en het gekozen normenkader zien. Leg uit waarom deze afbakening past bij het doel (rubric 1).', go7('form', 'Auditformulier')],
+   ['2', 'Norm of criterium', D.crit.size > 0, false, `${D.crit.size} maatregelen in het kader; kruisverwijzingen naar BIO2, Cbw en ADR ITGC.`, 'Toon 7D Normenkader en 7E Kruisverwijzingen; open de normenmapping-export.', go7('library', 'Bronnen & normen')],
+   ['3', 'Risico', D.rs.length > 0, D.rs.some(r => !(r.proposedNorms || []).length), `${D.rs.length} risico's; ${n(D.rs, r => (r.proposedNorms || []).length)} met voorgenomen maatregel.`, 'Laat één risico zien met kans × impact, bestaande beheersing en behandeling, en de koppeling naar de control.', go7('risks', "Risico's")],
+   ['4', 'Control en testontwerp', D.cs.length && n(D.cs, c => D.st(c) >= 1) === D.cs.length, n(D.cs, c => D.st(c) >= 1) > 0, `${D.cs.length} controls; ${n(D.cs, c => D.st(c) >= 1)} met afgerond plan (inclusief review van de testprocedure).`, 'Open de werkruimte van een control: criterium, beslisregels vooraf, methode, stappen en steekproef. Wijs de ⓘ aan bij een verplicht veld.', go7('controls', 'Controls & tests')],
+   ['5', 'Test en bewijs', D.cs.length && n(D.cs, c => D.st(c) >= 4) > 0, n(D.cs, c => (c.evidence || []).length) > 0, `${n(D.cs, c => D.st(c) >= 4)} controls uitgevoerd; ${D.got.length} van ${D.src.length} bewijsbronnen ontvangen of geverifieerd.`, 'Laat het steekproefwerkblad en een bewijsstuk zien: herkomst, aard (beschrijving, configuratie of werking) en wat het wel en niet aantoont.', go7('library', 'Bewijs')],
+   ['6', 'Bevinding', D.fs.length > 0 && !D.negNoF.length, D.negNoF.length > 0, `${D.fs.length} bevinding(en); ${D.neg.length} negatief oordeel, waarvan ${D.negNoF.length} nog zonder bevinding.`, 'Loop één bevinding door: criterium, situatie, oorzaak, gevolg; classificatie en prioriteit; welk bewijs het draagt.', go7('controls', 'Bevindingen')],
+   ['7', 'Aanbeveling', D.fs.length && D.fs.every(f => f.rec && f.recOwner && f.due), D.fs.some(f => f.rec), `${n(D.fs, f => f.rec && f.recOwner && f.due)} van ${D.fs.length} met aanbeveling, eigenaar en termijn.`, 'Laat zien dat de aanbeveling past bij de oorzaak, met eigenaar en termijn, en de reactie van het management.', go7('controls', 'Bevindingen')],
+   ['8', 'Rapportage', D.as.some(a => a.concl?.exitDate), D.fs.length > 0, D.as.some(a => a.concl?.exitDate) ? 'Sluitingsgesprek vastgelegd.' : 'Sluitingsgesprek nog niet vastgelegd.', 'Maak het managementrapport vanuit het dossier en exporteer naar Word. Laat zien dat het rapport uit de geregistreerde gegevens komt.', go7('report', 'Rapportage')],
+   ['9', 'Opvolging', D.fs.length && D.fs.every(f => f.fuStat), D.fs.length > 0, `${n(D.fs, f => f.fuStat && f.fuStat !== 'Open')} van ${D.fs.length} bevinding(en) voorbij «Open».`, 'Toon het opvolgingsrapport: status per bevinding tot verificatie en sluiting.', go7('report', 'Opvolgingsrapport')],
+   ['10', 'Kwaliteit en navolgbaarheid', n(D.cs, c => c.status === 'Gereviewd') > 0 && D.tv && !D.tv.bad, D.others.length > 0, `${n(D.cs, c => c.status === 'Gereviewd')} control(s) gereviewd; ${D.others.length} ander account met reviewrechten; audit trail ${D.tv ? (D.tv.bad ? 'met afwijking' : 'intact') : 'onbekend'}.`, 'Laat de auditketen en de audit trail zien (hashketen). Teken een control af met het reviewer-account (vier-ogenprincipe).', go7('chain', 'Auditketen') + ' ' + go7('trail', 'Audit trail')]];
+}
+function demoView() {
+  const D = demoData(), steps = demoSteps(D);
+  const W = !!window.MAN_WORD; /* Word-export: tabel met platte ID's in plaats van knoppen */
+  const exRow = D.ex ? (() => { const c = D.ex, r = DB.risks.find(x => x.id === c.riskId), f = DB.findings.filter(x => x.ctlId === c.id), ev = (c.evidence || []).slice(0, 3);
+    const v = (ent, id) => !id ? '<span class="xs mu">–</span>' : W ? esc(id) : btn('view', id, {ent, id}, 'sm ghost');
+    const cells = [['Norm', (c.annex || []).slice(0, 2).map(id => W ? esc(id) : `<span class="pill">${esc(id)}</span>`).join(' ') || '–'], ['Risico', v('risk', r?.id)], ['Control', v('control', c.id)], ['Bewijs', ev.map(id => v('source', id)).join(' ') || '–'], ['Bevinding', f.map(x => v('finding', x.id)).join(' ') || (NEG.includes(c.oordeel) ? (W ? '! nog vastleggen' : '<span class="pill wa" title="Bij een negatief oordeel hoort een bevinding (criterium, situatie, oorzaak, gevolg).">! nog vastleggen</span>') : '<span class="xs mu">geen</span>')], ['Status', `<span class="xs">${esc(c.status || '')} · ${esc(c.oordeel || '')}</span>`]];
+    return W ? `<table><tr>${cells.map(([l]) => `<th>${l}</th>`).join('')}</tr><tr>${cells.map(([, h]) => `<td>${h}</td>`).join('')}</tr></table>`
+      : `<div class="demochain">${cells.map(([l, h]) => `<div><span class="xs mu">${l}</span><div>${h}</div></div>`).join('<i>→</i>')}</div>`; })() : '<p class="sm mu">Nog geen controls bij deze audit.</p>';
+  const prep = [['De nieuwste versie staat erop (zie linksonder in de zijbalk).', null], ['Maak vlak voor de demo een back-up (Bestand › Back-up nu maken).', null],
+    [`Er is een tweede account met reviewrechten (${D.others.length ? D.others.map(u => esc(u.name || u.username)).join(', ') : 'nog geen'}).`, D.others.length > 0], ['Er is minstens één control in elke stap, zodat je de hele flow kunt laten zien.', [0, 1, 2, 3, 4, 5].filter(i => D.cs.some(c => D.st(c) === i)).length >= 4],
+    ['Je kunt de ontwerpkeuzes en het gegevensmodel uitleggen (Handleiding › Werking & ontwerpkeuzes).', null]];
+  return card({t:'Voorbeeldketen voor de demonstratie', i:'🔗', p:'opdracht §1: norm → risico → control → test en bewijs → bevinding → aanbeveling → rapportage en opvolging',
+      body:`<p class="sm">De app kiest de control die in jouw dossier het verst is${W ? '' : '. Klik op een ID om hem te openen'}.</p>${exRow}`})
+    + card({t:'Draaiboek in de volgorde van de casus', i:'🎬', p:'rubric 6 · opdracht §5', body:`<table class="mtab demotab"><tr><th>#</th><th>Onderdeel</th><th>Stand in je dossier</th><th>Wat laat je zien</th><th></th></tr>${steps.map(([nr, t, ok, warn, stand, show, b]) => `<tr><td>${nr}</td><td><b>${esc(t)}</b><div>${demoPill(ok, warn)}</div></td><td class="sm">${esc(stand)}</td><td class="sm">${esc(show)}</td><td style="white-space:nowrap">${b}</td></tr>`).join('')}</table>
+      <p class="xs mu" style="margin-top:.4rem">«Klaar» telt alleen wat is vastgelegd; of de inhoud klopt, beoordeel je zelf.</p>`})
+    + card({t:'Vóór de demonstratie', i:'✅', body:`${W ? prep.map(([t, ok]) => `<p>${ok === null ? '☐' : ok ? '✓' : '○'} ${t}</p>`).join('') : `<ul class="demoprep">${prep.map(([t, ok]) => `<li>${ok === null ? '☐' : ok ? '✓' : '○'} ${t}</li>`).join('')}</ul>`}${D.others.length || W ? '' : `<p class="sm">Geen tweede account? ${btn('tab', '→ Gebruikers & rechten', {tab:'users'}, 'sm')}</p>`}`});
+}
+if (typeof MAN !== 'undefined') MAN.push({id:'demo', t:'Demo-draaiboek', i:'🎬', secs:[['Demonstratie stap voor stap', () => demoView()]]});
+else { VIEWS.demo = () => `<div class="pagehead"><div><h1>Demo-draaiboek</h1><p>De keten in de volgorde van de casus, met de stand uit je dossier.</p></div></div>` + demoView();
+  const i = TABS.findIndex(x => x[0] === 'users'); TABS.splice(i + 1, 0, ['demo', 'play', '0', 'Demo-draaiboek', 'Controle & beheer']); TABS.forEach((t, n) => { t[2] = String(n + 1); }); }
+document.head.insertAdjacentHTML('beforeend', `<style id="demo-css">.demochain{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin-top:.5rem}.demochain>div{border:1px solid var(--ln2);border-radius:8px;padding:.35rem .55rem;min-width:90px}
+.demochain>i{color:var(--mu);font-style:normal}.demotab td{vertical-align:top}.demoprep{list-style:none;padding-left:0}.demoprep li{font-size:.86rem;margin:.25rem 0}
+.mtab{width:100%;border-collapse:collapse;font-size:.8rem}.mtab th,.mtab td{border:1px solid var(--ln2);padding:.35rem .5rem;text-align:left}</style>`);
+/* ===== Voorstel 5 (7.6.0): reviewer voor de demonstratie =====
+   Het vier-ogenprincipe blijft zoals het is (CISA 28e §1.9.4, ITAF 1204). Dit voorstel voegt alleen uitleg en een controle toe
+   op het scherm Gebruikers & rechten, zodat je vóór de demonstratie een tweede account klaarzet. */
+{ const u5 = VIEWS.users; if (u5) VIEWS.users = (...a) => {
+  const h = u5(...a), me = S.user, others = (DB.users || []).filter(u => u.active !== false && u.name !== me && u.username !== me && (typeof SIGN_ROLES !== 'undefined' ? SIGN_ROLES : ['reviewer', 'manager', 'teamlead']).includes(u.role) && (u.role === 'teamlead' || (u.orgs || []).includes(S.company)));
+  const note = card({t:'Reviewer voor de demonstratie', i:'👥', p:'vier-ogenprincipe · CISA 28e §1.9.4 · ITAF 1204',
+    body:`<p class="sm">${others.length ? `Er ${others.length === 1 ? 'is' : 'zijn'} ${others.length} ander(e) account(s) dat controls kan aftekenen: <b>${others.map(u => esc(u.name || u.username)).join(', ')}</b>.` : '<b>Er is nog geen tweede account dat controls kan aftekenen.</b> Zonder tweede account kan geen control op «Gereviewd» komen.'}</p>
+      <ol class="sm" style="padding-left:1.2rem;margin-top:.4rem"><li>Maak hieronder een account voor een medestudent met de rol <b>Reviewer</b>, of bewerk het voorbeeldaccount «Sanne de Wit» en zet «Account actief» aan. Zet bij <i>Organisaties</i> ook <b>${esc(company().name || 'deze organisatie')}</b> aan, anders kan de reviewer de audit niet zien.</li>
+      <li>Geef het account een tijdelijk wachtwoord en geef dat aan de reviewer (of gebruik het zelf tijdens de demo).</li>
+      <li>Log uit, log in met het reviewer-account en kies een eigen wachtwoord.</li>
+      <li>Open een control in stap 4 Review en teken af. Bij «akkoord» staat de control op ✓ Afgerond.</li></ol>
+      <p class="xs mu">Het aftekenen door de uitvoerder zelf blijft bewust onmogelijk.</p>`});
+  const i = h.indexOf('<div class="card'); return i >= 0 ? h.slice(0, i) + note + h.slice(i) : note + h; }; }
 </script>
 <script>
 "use strict";

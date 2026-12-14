@@ -1,8 +1,8 @@
-# Testrapport IT-Auditregistratie (branch claude/voorstellen-14-12)
+# Testrapport IT-Auditregistratie 7.6.0
 
 - **Datum:** 2026-12-14
-- **Versie:** wijzigingen op branch claude/voorstellen-14-12, nog niet uitgebracht (laatst uitgebrachte versie: 7.5.1) · app/index.html in deze repository, commit 4944386
-- **Uitkomst:** ✅ alles geslaagd · 12 geslaagd · duur 53 s
+- **Versie:** 7.6.0 · app/index.html in deze repository, commit a1dd1e8
+- **Uitkomst:** ✅ alles geslaagd · 12 geslaagd · duur 57 s
 - **Omgeving:** Node v22.23.5, Chromium via Playwright, linux
 
 ## Wat wordt getest
