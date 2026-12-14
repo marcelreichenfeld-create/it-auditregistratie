@@ -7959,7 +7959,7 @@ function demoData() {
   const src = DB.sources.filter(s => s.companyId === S.company && s.kind === 'Bewijsbron'), got = src.filter(s => ['Ontvangen', 'Geverifieerd'].includes(s.bstatus));
   const st = c => ix(c.status, 'tstatus'), crit = new Set(as.flatMap(a => (a.criteria || []).filter(id => NORM[id]?.type === 'AC')));
   const neg = cs.filter(c => NEG.includes(c.oordeel)), negNoF = neg.filter(c => !fs.some(f => f.ctlId === c.id));
-  const others = (DB.users || []).filter(u => u.active !== false && u.name !== S.user && u.username !== S.user && ['reviewer', 'teamlead', 'manager', 'auditor', 'lead'].includes(u.role));
+  const others = (DB.users || []).filter(u => u.active !== false && u.name !== S.user && u.username !== S.user && (typeof SIGN_ROLES !== 'undefined' ? SIGN_ROLES : ['reviewer', 'manager', 'teamlead']).includes(u.role) && (u.role === 'teamlead' || (u.orgs || []).includes(S.company)));
   const tv = typeof trailVerify === 'function' ? trailVerify() : null;
   /* voorbeeldketen: de control die het verst is, bij voorkeur met een bevinding */
   const score = c => st(c) * 10 + (fs.some(f => f.ctlId === c.id) ? 5 : 0) + ((c.evidence || []).length ? 2 : 0);
@@ -8002,6 +8002,19 @@ else { VIEWS.demo = () => `<div class="pagehead"><div><h1>Demo-draaiboek</h1><p>
 document.head.insertAdjacentHTML('beforeend', `<style id="demo-css">.demochain{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin-top:.5rem}.demochain>div{border:1px solid var(--ln2);border-radius:8px;padding:.35rem .55rem;min-width:90px}
 .demochain>i{color:var(--mu);font-style:normal}.demotab td{vertical-align:top}.demoprep{list-style:none;padding-left:0}.demoprep li{font-size:.86rem;margin:.25rem 0}
 .mtab{width:100%;border-collapse:collapse;font-size:.8rem}.mtab th,.mtab td{border:1px solid var(--ln2);padding:.35rem .5rem;text-align:left}</style>`);
+/* ===== Voorstel 5 (concept 14-12): reviewer voor de demonstratie =====
+   Het vier-ogenprincipe blijft zoals het is (CISA 28e §1.9.4, ITAF 1204). Dit voorstel voegt alleen uitleg en een controle toe
+   op het scherm Gebruikers & rechten, zodat je vóór de demonstratie een tweede account klaarzet. */
+{ const u5 = VIEWS.users; if (u5) VIEWS.users = (...a) => {
+  const h = u5(...a), me = S.user, others = (DB.users || []).filter(u => u.active !== false && u.name !== me && u.username !== me && (typeof SIGN_ROLES !== 'undefined' ? SIGN_ROLES : ['reviewer', 'manager', 'teamlead']).includes(u.role) && (u.role === 'teamlead' || (u.orgs || []).includes(S.company)));
+  const note = card({t:'Reviewer voor de demonstratie', i:'👥', p:'vier-ogenprincipe · CISA 28e §1.9.4 · ITAF 1204',
+    body:`<p class="sm">${others.length ? `Er ${others.length === 1 ? 'is' : 'zijn'} ${others.length} ander(e) account(s) dat controls kan aftekenen: <b>${others.map(u => esc(u.name || u.username)).join(', ')}</b>.` : '<b>Er is nog geen tweede account dat controls kan aftekenen.</b> Zonder tweede account kan geen control op «Gereviewd» komen.'}</p>
+      <ol class="sm" style="padding-left:1.2rem;margin-top:.4rem"><li>Maak hieronder een account voor een medestudent met de rol <b>Reviewer</b>, of bewerk het voorbeeldaccount «Sanne de Wit» en zet «Account actief» aan. Zet bij <i>Organisaties</i> ook <b>${esc(company().name || 'deze organisatie')}</b> aan, anders kan de reviewer de audit niet zien.</li>
+      <li>Geef het account een tijdelijk wachtwoord en geef dat aan de reviewer (of gebruik het zelf tijdens de demo).</li>
+      <li>Log uit, log in met het reviewer-account en kies een eigen wachtwoord.</li>
+      <li>Open een control in stap 4 Review en teken af. Bij «akkoord» staat de control op ✓ Afgerond.</li></ol>
+      <p class="xs mu">Het aftekenen door de uitvoerder zelf blijft bewust onmogelijk.</p>`});
+  const i = h.indexOf('<div class="card'); return i >= 0 ? h.slice(0, i) + note + h.slice(i) : note + h; }; }
 </script>
 </body>
 </html>
