@@ -4,7 +4,8 @@
   "description": "IT-auditregistratie: van risico tot onderbouwde bevinding",
   "main": "app/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test --test-concurrency=1 tests/",
+    "testrapport": "node tools/testrapport.js"
   },
   "keywords": [],
   "author": "Forward BV",
