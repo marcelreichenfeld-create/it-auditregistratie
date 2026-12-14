@@ -23,6 +23,17 @@ Vanaf 7.1 werkt de app zichzelf bij. Bij het opstarten kijkt hij in deze reposit
 
 Een update uitbrengen: pas `app/index.html` aan, draai `node tools/make-update.js <versie> "<wat is er nieuw>"` en push naar `main`. Wijzigt `app/main.js` of `app/preload.js`, dan is een nieuwe installer nodig (verhoog de versie in package.json en zet `MIN_SHELL`).
 
+## Nieuw in 7.6
+- Nieuw scherm **Handleiding & methodiek** (Controle & beheer): handleiding, methodologie met bronnen (CISA 28e h1, NEN-praktijkgids ISO 19011), werking en ontwerpkeuzes, de verplichte velden (zelfde uitleg als de ⓘ) en een **demo-draaiboek** met de stand uit je dossier. Knop **Alles naar Word**.
+- **7E Kruisverwijzingen**: normenmapping exporteren naar Word en Excel.
+- De **review van de testprocedure** (reviewer, datum, uitkomst) is verplicht bij «Plannen afgerond»; bij «Niet akkoord» kan de control niet naar «Plannen afgerond».
+- Casusbijlagen A3 (Clean Desk Policy) en A6 (Organigram) staan in het bronregister (status «Gepland»); A1, A4 en A5 stonden er sinds 7.5.2 al.
+- **Gebruikers & rechten**: uitleg hoe je een reviewer-account voor de demonstratie klaarzet.
+- Automatische tests in `tests/` (`npm test`) en een testrapport in `docs/testrapport/`.
+
+## Nieuw in 7.5.2 en 7.5.3
+- De 20 controlontwerpen voor Forward BV staan in AUD-001 (concept, zelf nalopen); de 8 extra voorbeeldcontrols zonder test of bevinding zijn verwijderd. Vooraf is een herstelpunt gemaakt.
+
 ## Nieuw in 7.5.1
 - Het plan moet compleet zijn bij «Plannen afgerond»: beslisregels, benodigd bewijs, de velden van elke gekozen methode en (bij een steekproef) populatie, selectiemethode en testattributen. Aantallen (N, n), motivering en tolerantie blijven bij «Klaar voor uitvoering».
 
