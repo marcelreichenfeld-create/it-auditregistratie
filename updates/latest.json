@@ -1,8 +1,8 @@
 {
- "version": "7.7.2",
+ "version": "7.8.0",
  "url": "index.html",
- "sha256": "fb5ae3523e71d3a308f6ee6db11605777c2e9c07f2d23950dcef5d1808f2f1f6",
- "notes": "Reviewpunten verwerkt in CTL-001, CTL-002 en CTL-003 (alleen velden die je nog niet zelf had gewijzigd; herstelpunt vooraf). Nieuwe grondslag documentatie-eis: wettelijke of contractuele eis.",
+ "sha256": "d20d1507b091eaccc2d76ad62de5bb7cb3c2b967073a610684d7d1d953091a07",
+ "notes": "Eén auditdossier per organisatie (feedback docent): geen keuzelijst met audits meer, geen tweede auditformulier of her-audit; scherm heet weer «Auditdossier». Meerdere audits bij één organisatie worden eenmalig samengevoegd (herstelpunt vooraf, audit trail).",
  "minShell": "7.1.0",
- "date": "2026-12-14T12:16:51.649Z"
+ "date": "2026-12-14T14:01:19.563Z"
 }

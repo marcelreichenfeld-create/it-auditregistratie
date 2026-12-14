@@ -1923,7 +1923,7 @@ const VIEWS = {
    ['Verwacht rest', r => riskPill(score(r.resP, r.resI)) + `<div class="xs mu">K${r.resP}×I${r.resI}</div>` + (typeof resPill === 'function' ? `<div style="margin-top:3px">${resPill(r)}</div>` : '')],
    ['Controls & oordeel', ctl], ['Vervolg', r => `${typeof rReviewTxt === 'function' ? rReviewTxt(r) : ''}<div class="xs">${esc(r.openQuestion || '')}</div><div class="xs" style="color:var(--p)">${esc(r.w5Question || '')}</div>`],
    ['', r => crud('risk', r.id)]];
-  cols[0] = ['ID', r => { const k = check('risk', r); return `<b>${r.id}</b><div class="xs mu">${r.auditId}</div>${k.errs.length ? `<span class="pill wa" title="${esc(k.errs.join(' · '))}">concept · ${k.errs.length} open</span>` : ''}`; }];
+  cols[0] = ['ID', r => { const k = check('risk', r); return `<b>${r.id}</b>${k.errs.length ? `<span class="pill wa" title="${esc(k.errs.join(' · '))}">concept · ${k.errs.length} open</span>` : ''}`; }];
   const high = list.filter(r => rOver(r.resP, r.resI, r)).length;
   return `<div class="pagehead"><div><h1>Risico's</h1><p>${list.length} risico's · ${high} met een onaanvaardbaar restrisico (${esc(rAccTxt())}) · ${list.filter(r => !DB.controls.some(c => c.riskId === r.id)).length} zonder control</p></div><div class="row">${btn('edit', '➕ Risico', {ent:'risk'}, 'sm pr w')}${btn('export', '💾 Export', {key:'risks'})}${btn('reset', '✨ Reset casus', {key:'risks'}, 'sm wa w')}</div></div>
    <div class="g2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start">`
@@ -1976,7 +1976,7 @@ function libOverview() {
   const crit = [...new Set(auds.flatMap(a => a.criteria || []))].filter(n => ['AC', 'PCF'].includes(NORM[n]?.type)), covBy = n => ctls.filter(c => (c.annex || []).includes(n) || (c.pcf || []).includes(n));
   const ncols = [['Norm', n => tagL(n)], ['Getoetst in', n => covBy(n).map(c => `<span class="pill gr">${esc(c.id)}</span>`).join(' ') || '<span class="pill wa">nog niet getoetst</span>'], ['Eindoordeel', n => covBy(n).map(c => pill(c.oordeel, OORD_CLS)).join(' ') || '–']];
   const missing = evs.filter(x => MISSING.includes(x.bstatus));
-  return card({t:'Totaaloverzicht bronnen, bewijs & normen', i:'📊', p:S.fAudit === 'ALL' ? 'alle audits' : S.fAudit, body:kpi + `<div class="g2" style="margin-top:1rem;gap:1rem;align-items:start"><div><b class="sm">Status van het bewijs</b>${bar(stat)}</div><div><b class="sm">Wat tonen de onderzochte bronnen aan?</b>${bar(nat)}<p class="xs mu" style="margin-top:.3rem">Eén bron bewijst zelden beschrijving, configuratie én werking (week 1.7).</p></div></div>`, src:SRC.evidence})
+  return card({t:'Totaaloverzicht bronnen, bewijs & normen', i:'📊', p:S.fAudit === 'ALL' ? (cAudits()[0]?.id || '') : S.fAudit, body:kpi + `<div class="g2" style="margin-top:1rem;gap:1rem;align-items:start"><div><b class="sm">Status van het bewijs</b>${bar(stat)}</div><div><b class="sm">Wat tonen de onderzochte bronnen aan?</b>${bar(nat)}<p class="xs mu" style="margin-top:.3rem">Eén bron bewijst zelden beschrijving, configuratie én werking (week 1.7).</p></div></div>`, src:SRC.evidence})
    + card({t:`Bewijs per control: dekking van opzet, bestaan en werking (${ctls.length})`, i:'🛡️', body:`<div class="note">Het eindoordeel steunt op opzet, bestaan én werking. Controleer per control of er onderzocht bewijs is van de juiste aard: een beschrijving ondersteunt de opzet, een configuratie het bestaan en een werkingstest de werking.</div>${table(ccols, ctls, 'Nog geen controls.')}`})
    + `<div class="g2" style="gap:18px;align-items:start">` + card({t:`Normdekking toetsingskader (${crit.length})`, i:'📏', body:table(ncols, crit, 'Geen Annex A- of PCF-criteria in het toetsingskader.')})
    + card({t:`Ontbrekend bewijs (${missing.length})`, i:'⚠️', body:table([['ID', x => `<b>${esc(x.id)}</b>`], ['Bewijsstuk', x => esc(trunc(x.title, 60))], ['Status', x => pill(x.bstatus, BSTAT_CLS)], ['Gevolg', x => `<span class="xs">${esc(x.limitNote || '') || '<span class="mu">–</span>'}</span>`]], missing, 'Al het geregistreerde bewijs is ontvangen.') + `<div style="margin-top:.6rem">${btn('lib', '📎 Naar alle bewijsstukken', {lib:'evidence'}, 'sm')} ${btn('lib', '📚 Naar het bronregister', {lib:'sources'}, 'sm')}</div>`}) + `</div>`;
@@ -5775,7 +5775,7 @@ VIEWS.dossier = function () {
   const lad = a => `<ol class="dlad">${dosSteps(a).map(([t, st, d, act, ref], n) => `<li class="${st}"><span class="dn">${st === 'ok' ? '✓' : n + 1}</span><div class="dt"><b>${esc(t)}</b><div class="xs">${d}</div><div class="xs mu">${esc(ref)}</div></div><div class="row">${act}</div></li>`).join('')}</ol>`;
   return `<div class="pagehead"><div><h1>Auditdossier</h1><p>Het permanente dossier van ${esc(c.name)}: het audit charter en per audit de vaste stukken en de stand van het werk, van auditformulier tot archivering (CISA 28e §1.5.4 en §1.9.4).</p></div><div class="row">${btn('form-new', '➕ Nieuw auditformulier', {}, 'sm pr w')}</div></div>
    ${card({t:'Audit charter (organisatieniveau)', i:'📜', right:ch ? '<span class="pill ok">Aanwezig</span>' : '<span class="pill er">Ontbreekt</span>',
-     body:`<div class="row between"><div class="sm">${ch ? `<b>Doel:</b> ${esc(trunc(ch.purpose || '', 110))}${ch.approval ? `<br><b>Goedkeuring:</b> ${esc(ch.approval)}` : ''}` : 'Nog geen audit charter.'}<div class="xs mu" style="margin-top:.2rem">Mandaat, bevoegdheden, vrije toegang en positie van de auditfunctie. Geldt voor álle audits bij deze organisatie; de opdrachtbrief regelt de afspraken voor één audit (CISA 28e §1.1.5, ITAF 1001).</div></div><div class="row">${ch ? btn('view', '👁️ Inzien', {ent:'charter', id:c.id}) + (ed ? btn('edit', '✏️ Bewerken', {ent:'charter', id:c.id}, 'sm w') : '') : ed ? btn('edit', '➕ Vastleggen', {ent:'charter', id:c.id}, 'sm pr w') : ''}</div></div>`, src:typeof SRC_ENT === 'object' ? SRC_ENT.charter : null})}
+     body:`<div class="row between"><div class="sm">${ch ? `<b>Doel:</b> ${esc(trunc(ch.purpose || '', 110))}${ch.approval ? `<br><b>Goedkeuring:</b> ${esc(ch.approval)}` : ''}` : 'Nog geen audit charter.'}<div class="xs mu" style="margin-top:.2rem">Mandaat, bevoegdheden, vrije toegang en positie van de auditfunctie. Geldt voor de auditfunctie bij deze organisatie; de opdrachtbrief regelt de afspraken voor de audit zelf (CISA 28e §1.1.5, ITAF 1001).</div></div><div class="row">${ch ? btn('view', '👁️ Inzien', {ent:'charter', id:c.id}) + (ed ? btn('edit', '✏️ Bewerken', {ent:'charter', id:c.id}, 'sm w') : '') : ed ? btn('edit', '➕ Vastleggen', {ent:'charter', id:c.id}, 'sm pr w') : ''}</div></div>`, src:typeof SRC_ENT === 'object' ? SRC_ENT.charter : null})}
    ${A.map(a => card({t:`${a.id} · ${a.title}`, i:a.closed ? '🔒' : '📋', right:(a.closed ? '<span class="pill gr">Gearchiveerd</span>' : '') + (a.closed ? '' : btn('del', '🗑️ Verwijderen', {ent:'audit', id:a.id}, 'sm er w')),
      body:`<div class="sm">Opdrachtgever: ${esc(a.client || '–')} • ${esc(a.type || '')} • Periode ${fmtD(a.periodFrom)} – ${fmtD(a.periodTo)}</div>${typeof accessLine === 'function' ? accessLine(a) : ''}<div style="margin:.3rem 0 .2rem">${(a.criteria || []).map(tag).join(' ')}</div>${lad(a)}`, src:SRC.dossier})).join('') || card({t:'Nog geen audits', i:'📋', body:'<p class="mu">Nog geen auditformulieren voor deze organisatie.</p>'})}
    <div class="note row between"><span class="sm">${ic('history', 14)} Wie wat wanneer wijzigde staat in de <b>Audit trail</b>; herstelpunten en eerdere versies in <b>Versies & herstel</b>; je eigen werklog en de proeven van de app in <b>Werklog & proeven</b> (menu Controle & beheer).</span><span class="row">${btn('tab', 'Audit trail', {tab:'trail'}, 'sm')}${btn('tab', 'Versies & herstel', {tab:'versions'}, 'sm')}${btn('tab', 'Werklog & proeven', {tab:'devwork'}, 'sm')}</span></div>`;
@@ -5915,10 +5915,10 @@ ACT['pfu-open'] = function ({id}) { const el = document.getElementById('pfu-' + 
   if (extFn(c)) { el.querySelector('.card-header .pill')?.replaceWith(Object.assign(document.createElement('span'), {className:'pill gr', textContent:'Niet van toepassing'}));
     const sm = el.querySelector('.box .sm'); if (sm) sm.innerHTML = 'Externe auditor: er is geen audit charter. Het mandaat (doel, scope, bevoegdheden en recht op toegang) leg je vast in de opdrachtbrief van deze audit (CISA 28e §1.1.5).'; }
   else if (a) { const sm = el.querySelector('.box .sm'); if (sm) sm.insertAdjacentHTML('beforeend', `<div class="xs" style="margin-top:.25rem">${chLine(a)}</div>`); }
-  el.innerHTML = el.innerHTML.replace('📁 Auditdossier', '📁 Auditdossiers').replace('Je beheert het in het Auditdossier', 'Je beheert het op het scherm Auditdossiers'); }; }
+  el.innerHTML = el.innerHTML.replace('Je beheert het in het Auditdossier', 'Je beheert het op het scherm Auditdossier'); }; }
 { const na = nextActions; nextActions = function () { let L = na(); try { const c = company();
   if (extFn(c)) L = L.filter(x => x.t !== 'Audit charter ontbreekt');
-  cAudits().forEach(a => { const n = prevFs(a).length, d = pfuDone(a); if (n && d < n && !a.closed) L.push({s:'wa', t:`${a.id}: ${n - d} bevinding(en) uit ${a.prevAuditId} nog niet opgevolgd`, d:'Stel bij deze her-audit vast of de afgesproken maatregelen zijn genomen én doeltreffend zijn (CISA 28e §1.9.5).', act:'tab', lbl:'Auditdossiers', ds:{tab:'dossier'}}); }); } catch (e) { console.warn(e); } return L; }; }
+  cAudits().forEach(a => { const n = prevFs(a).length, d = pfuDone(a); if (n && d < n && !a.closed) L.push({s:'wa', t:`${a.id}: ${n - d} bevinding(en) uit ${a.prevAuditId} nog niet opgevolgd`, d:'Stel bij deze her-audit vast of de afgesproken maatregelen zijn genomen én doeltreffend zijn (CISA 28e §1.9.5).', act:'tab', lbl:'Auditdossier', ds:{tab:'dossier'}}); }); } catch (e) { console.warn(e); } return L; }; }
 
 /* ---------- 6. archiveren: het afgesloten dossier blijft intact ---------- */
 { const ac = ACT['audit-close']; ACT['audit-close'] = function (ds) { const a = DB.audits.find(x => x.id === ds.id), was = !!(a && a.closed); ac(ds);
@@ -7823,7 +7823,7 @@ ACT['nmap-xlsx'] = () => {
 };
 /* knoppen op 7E Kruisverwijzingen en 7D Normenkader */
 { const x0 = VIEWS.xref; if (x0) VIEWS.xref = (...a) => card({t:'Normenmapping exporteren', i:'📤', p:'week 2.3 · handleiding, methodologie en normenmapping',
-    body:`<p class="sm">Een document per audit met per Annex A-maatregel het toetsingskader, de gekoppelde risico's, controls, bevindingen en opvolging, plus BIO2, Cbw/Cbb, EU 2024/2690 en ADR ITGC. ${S.fAudit === 'ALL' ? 'Alle audits van deze organisatie.' : 'Alleen audit ' + esc(S.fAudit) + ' (kies bovenaan «Alle audits» voor alles).'}</p><div class="row" style="margin-top:.5rem">${btn('nmap-word', '📄 Word', {}, '')}${btn('nmap-xlsx', '📊 Excel', {}, '')}</div>`}) + x0(...a); }
+    body:`<p class="sm">Een document voor het auditdossier met per Annex A-maatregel het toetsingskader, de gekoppelde risico's, controls, bevindingen en opvolging, plus BIO2, Cbw/Cbb, EU 2024/2690 en ADR ITGC. </p><div class="row" style="margin-top:.5rem">${btn('nmap-word', '📄 Word', {}, '')}${btn('nmap-xlsx', '📊 Excel', {}, '')}</div>`}) + x0(...a); }
 /* ===== Voorstel 1 (7.6.0): handleiding, methodologie en werking — scherm «Handleiding» + export naar Word =====
    Rubric 4 Documentatie (12 %): «maakt het gebruik, de werking en de gemaakte keuzes begrijpelijk en navolgbaar».
    Slide week 2.3: «handleiding, methodologie en normenmapping». De tekst beschrijft de app zoals hij is gebouwd;
@@ -7835,17 +7835,17 @@ MAN.push({id:'gebruik', t:'Handleiding', i:'📘', secs:[
   <p>De volgorde van werken volgt de keten uit de opdracht: <b>norm of criterium → risico → control → test en bewijs → bevinding → aanbeveling → rapportage en opvolging</b>.</p>`],
  ['Starten', `<ol><li><b>Eerste keer:</b> kies een wachtwoord. Je krijgt een <b>herstelcode</b>; bewaar die. Daarmee zet je later zelf een nieuw wachtwoord als je het vergeet.</li>
   <li><b>Organisatie kiezen:</b> linksonder bij <i>Organisaties</i>. Elke organisatie heeft een eigen dossier (bijvoorbeeld Forward BV).</li>
-  <li><b>Audit kiezen:</b> bovenaan staat een keuzelijst met de audits. «Alle audits» toont alles van deze organisatie.</li>
+  <li><b>Eén auditdossier per organisatie:</b> bovenaan staat het nummer van het auditdossier (bijvoorbeeld AUD-001). Alle schermen tonen het werk van die ene audit.</li>
   <li><b>Zoeken:</b> <kbd>Ctrl</kbd>+<kbd>K</kbd> zoekt in risico's, controls, tests, bewijs en bevindingen.</li></ol>`],
  ['De schermen in volgorde van de audit', () => `<table class="mtab"><tr><th>Scherm</th><th>Waarvoor</th><th>Wat je er doet</th><th></th></tr>${[
    ['welcome', 'Overzicht', 'Stand van zaken', 'Zie wat er nog moet gebeuren, met de voortgangskaart richting het eindassessment (20 controlontwerpen, onderzochte controls, methoden, bevindingen).'],
    ['form', 'Auditformulier', 'Opdracht en planning', 'Leg aanleiding, doel, scope, toetsingskader (normenkader), onderzochte periode, auditrisico en materialiteit vast. Hier staan ook opdrachtbrief, auditcharter en auditplan.'],
-   ['dossier', 'Auditdossiers', 'Overzicht per audit', 'Bekijk de audits van de organisatie en sluit een audit af.'],
+   ['dossier', 'Auditdossier', 'Het ene dossier van de organisatie', 'Bekijk de stand van het auditdossier, van auditformulier tot archivering, en sluit de audit af.'],
    ['gov', 'Governance & beleid', 'Context van de auditee', 'Leg de governance-situatie en het beleid van de auditee vast (wat bestaat, wat ontbreekt).'],
    ['risks', "Risico's", 'Risicoanalyse', 'Beschrijf per risico gebeurtenis, gevolg, kans en impact (5 × 5), de bestaande beheersing en de behandeling met de voorgenomen Annex A-maatregelen.'],
    ['controls', 'Controls & tests', 'Auditwerk', 'Werk per control vier stappen af: 1 Plannen, 2 Uitvoeren, 3 Oordeel & bevinding, 4 Review. Informatievragen, antwoorden en gesprekken leg je hier ook vast.'],
    ['library', 'Bronnen, bewijs & normen', 'Bewijs en normen', 'Het bronregister (normbronnen, methodiekbronnen, bewijsbronnen), het bewijsoverzicht, het normenkader en de kruisverwijzingen naar BIO2, Cbw en ADR ITGC, met de export van de normenmapping.'],
-   ['concl', 'Eindoordeel', 'Conclusie per audit', 'Het totaaloordeel over de audit en het sluitingsgesprek.'],
+   ['concl', 'Eindoordeel', 'Conclusie van de audit', 'Het totaaloordeel over de audit en het sluitingsgesprek.'],
    ['chain', 'Auditketen', 'Navolgbaarheid', 'Laat per norm zien welk risico, welke control, welk bewijs, welke bevinding en welke opvolging erbij horen.'],
    ['report', 'Rapportage & afdrukken', 'Rapport', 'Maak een management-, bevindingen- of opvolgingsrapport uit de dossiergegevens. Afdrukken, PDF of Word.'],
    ['trail', 'Audit trail', 'Wie deed wat', 'Elke wijziging met tijd, gebruiker en een hashketen die laat zien of er achteraf iets is veranderd.'],
@@ -8353,6 +8353,112 @@ function upd772() { if (!DB || DB.upd772) return;
   setTimeout(() => { try { toast(`Update 7.7.2: ${done.length} veld(en) aangepast volgens de review${kept.length ? `; ${kept.length} veld(en) niet, omdat je ze zelf al had gewijzigd` : ''}. Herstelpunt gemaakt.`); render(); } catch (e) {} }, 1900); }
 upd772();
 { const l0 = load; load = function () { l0(); upd772(); }; }
+</script>
+<script>
+"use strict";
+/* ===== 7.8.0 — Eén auditdossier per organisatie (feedback docent, 14-12) =====
+   Per organisatie is er precies één audit (één AUD-nummer) met één auditdossier. Geen keuzelijst met audits
+   meer bovenaan, geen tweede auditformulier en geen her-audit. Bestaande dossiers met meer audits bij één
+   organisatie worden eenmalig samengevoegd in de hoofd-audit (de audit met het meeste werk; bij gelijkspel
+   het laagste nummer). Daarvoor wordt een herstelpunt gemaakt; de samengevoegde audit blijft als archief in
+   a.mergedAudits bewaard en elke verplaatsing staat in de audit trail. */
+const ONE_SKIP = new Set(['log', 'audits', 'companies', 'users', 'devlog']);
+const oneAudit = (co = S.company) => DB.audits.find(a => a.companyId === co) || null;
+function one78(silent) {
+  if (!DB || !Array.isArray(DB.audits)) return null;
+  const by = {}; DB.audits.forEach(a => { (by[a.companyId] = by[a.companyId] || []).push(a); });
+  const groups = Object.values(by).filter(g => g.length > 1), now = new Date().toISOString(), rep = [];
+  if (!groups.length) { if (!DB.upd78) { DB.upd78 = {ts:now, samengevoegd:[]}; persist(); } return null; }
+  if (typeof vsSave === 'function') { try { vsSave('Automatisch vóór update 7.8.0 (één auditdossier per organisatie)', true); } catch (e) { console.warn(e); } }
+  const work = a => Object.keys(DB).filter(k => !ONE_SKIP.has(k) && Array.isArray(DB[k])).reduce((n, k) => n + DB[k].filter(x => x && x.auditId === a.id).length, 0);
+  const num = a => parseInt(String(a.id).replace(/\D/g, ''), 10) || 0;
+  groups.forEach(g => {
+    const main = g.slice().sort((x, y) => work(y) - work(x) || num(x) - num(y))[0], rest = g.filter(a => a !== main), before = clone(main), ids = new Set(rest.map(a => a.id)), moved = {};
+    Object.keys(DB).filter(k => !ONE_SKIP.has(k) && Array.isArray(DB[k])).forEach(k => DB[k].forEach(x => { if (x && ids.has(x.auditId)) { const b = clone(x); x.auditId = main.id; moved[k] = (moved[k] || 0) + 1;
+      if (x.id) { const ent = {risks:'risk', controls:'control', tests:'test', findings:'finding', policies:'policy', govitems:'gov'}[k]; if (ent) log(`verplaatst naar ${main.id} (één auditdossier per organisatie)`, ent, x.id, b, x); } } }));
+    rest.forEach(o => {
+      Object.keys(o).forEach(k => { if (['id', 'companyId', 'title', 'prevAuditId', 'closed', 'created', 'createdBy', 'updated', 'mergedAudits'].includes(k)) return; if (typeof tdEmpty === 'function' ? tdEmpty(main[k]) : main[k] == null || main[k] === '') { if (!(typeof tdEmpty === 'function' ? tdEmpty(o[k]) : o[k] == null || o[k] === '')) main[k] = clone(o[k]); } });
+      const co = new Set([...(main.coAuditors || []), ...(o.coAuditors || []), ...(o.owner && o.owner !== main.owner ? [o.owner] : [])]); co.delete(main.owner); if (co.size) main.coAuditors = [...co];
+      if (o.prevFu) main.prevFu = {...o.prevFu, ...(main.prevFu || {})};
+    });
+    if (main.closed && rest.some(o => !o.closed)) { main.closedBefore78 = main.closed; delete main.closed; }
+    if (main.prevAuditId && (ids.has(main.prevAuditId) || !DB.audits.some(a => a.id === main.prevAuditId))) delete main.prevAuditId;
+    main.mergedAudits = [...(main.mergedAudits || []), ...rest.map(o => ({...clone(o), mergedAt:now, mergedBy:S.user || '(update 7.8.0)'}))];
+    DB.audits = DB.audits.filter(a => !ids.has(a.id));
+    rest.forEach(o => log(`samengevoegd in ${main.id} (één auditdossier per organisatie)`, 'audit', o.id, o, {samengevoegdIn:main.id}));
+    log(`${rest.map(o => o.id).join(', ')} samengevoegd in dit auditdossier`, 'audit', main.id, before, main);
+    rep.push({org:main.companyId, audit:main.id, uit:rest.map(o => o.id), verplaatst:moved});
+  });
+  DB.audits.forEach(a => { if (a.prevAuditId && !DB.audits.some(x => x.id === a.prevAuditId)) delete a.prevAuditId; });
+  DB.upd78 = {ts:now, samengevoegd:[...((DB.upd78 && DB.upd78.samengevoegd) || []), ...rep]};
+  if (S) S.fAudit = 'ALL';
+  persist();
+  if (!silent) setTimeout(() => { try { toast(`Eén auditdossier per organisatie: ${rep.map(r => `${r.uit.join(', ')} → ${r.audit}`).join('; ')} samengevoegd. Herstelpunt gemaakt.`); render(); } catch (e) {} }, 2200);
+  return rep;
+}
+one78();
+{ const l0 = load; load = function () { l0(); one78(); }; }
+
+/* ---------- geen keuzelijst meer bovenaan: alleen het nummer van het auditdossier ---------- */
+const oneTop = () => { const a = S.company && oneAudit();
+  return a ? `<span class="pill" title="Eén auditdossier per organisatie" style="white-space:nowrap">${ic('folder', 13)} Auditdossier <b>${esc(a.id)}</b></span>` : ''; };
+{ const r0 = render; render = function () { if (S) S.fAudit = 'ALL'; const r = r0.apply(this, arguments); const el = $('#top-audit'); if (el) el.innerHTML = oneTop(); return r; }; }
+
+/* ---------- auditformulier: altijd het ene formulier van deze organisatie ---------- */
+ACT['form-new'] = function () { const a = oneAudit(); S.formId = a ? a.id : null; S.tab = 'form'; render(); scrollTo({top:0});
+  if (a) toast(`Per organisatie is er één auditdossier. Je bewerkt het auditformulier van ${a.id}.`); };
+ACT['form-clear'] = function () { if (S.formId && DB.audits.some(a => a.id === S.formId)) return toast('Dit is het auditformulier van het auditdossier; leegmaken kan niet. Pas de velden aan en sla op.', 1); S.formId = null; render(); };
+ACT.reaudit = function () { toast('Per organisatie is er één auditdossier; een her-audit start je niet als apart dossier. Werk het bestaande auditformulier bij (bijv. een nieuwe periode).', 1); };
+{ const s = F.audit.find(x => x.id === 'a-client'); if (s) s.f = s.f.filter(f => f[0] !== 'prevAuditId'); }
+CHECKS.push(['audit', d => !!(d.id || S.formId) || !DB.audits.some(a => a.companyId === (d.companyId || S.company)), 'Deze organisatie heeft al een auditdossier. Per organisatie is er één audit: bewerk het bestaande auditformulier.', null, []]);
+{ const f0 = VIEWS.form; VIEWS.form = function () {
+  const a = oneAudit(); if (!S.draft && a && (!S.formId || !DB.audits.some(x => x.id === S.formId && x.companyId === S.company))) S.formId = a.id;
+  let h = f0();
+  const note = `<div class="note sm" style="margin-bottom:12px"><b>Eén organisatie = één auditdossier.</b> Dit auditformulier is de opdracht van het auditdossier van ${esc(company().name || 'deze organisatie')}${a ? ` (<b>${esc(a.id)}</b>)` : ''}: alle risico's, controls, tests, bevindingen, het eindoordeel en het rapport horen erbij. Er komt geen tweede audit bij dezelfde organisatie; een eerdere stand vind je terug in Versies & herstel en de audit trail.</div>`;
+  h = h.replace(/<div class="note sm" style="margin-bottom:12px"><b>Eén auditformulier = één auditopdracht<\/b>[\s\S]*?<\/div>/, note);
+  if (S.formId) { h = h.split(btn('form-clear', '🔄 Leegmaken', {}, 'sm w')).join('').split(btn('form-preset', '✨ Laad Forward-voorbeeld', {}, 'sm wa w')).join('').split(btn('form-clear', '🔄 Wissen', {}, 'w')).join('');
+    h = h.replace(/<h1>Auditformulier ([^<]*) bewerken<\/h1>/, '<h1>Auditformulier $1</h1>'); }
+  return h; }; }
+
+/* ---------- Auditdossier (enkelvoud): één dossier, geen her-audit, geen tweede formulier ---------- */
+{ const t = TABS.find(x => x[0] === 'dossier'); if (t) t[3] = 'Auditdossier'; }
+{ const v0 = VIEWS.dossier; VIEWS.dossier = function () { const c = company(), a = oneAudit(); let h = v0();
+  h = h.replace(/<h1>Auditdossiers<\/h1><p>[\s\S]*?<\/p>/, `<h1>Auditdossier</h1><p>Eén auditdossier per organisatie: alle vastleggingen van de audit bij ${esc(c.name || '')} op één plek, van auditformulier, opdrachtbrief en plan tot werkprogramma, bewijs, bevindingen, eindoordeel, rapport en archivering (CISA 28e §1.9.4). Het audit charter staat erboven (§1.1.5).</p>`);
+  const nb = btn('form-new', '➕ Nieuw auditformulier', {}, 'sm pr w');
+  h = h.split(nb).join(a ? '' : btn('form-new', '➕ Auditformulier invullen', {}, 'sm pr w'));
+  h = h.replace(/<div class="row" style="margin-top:\.6rem">(?:(?!<\/div>)[\s\S])*?Nieuwe auditopdracht over hetzelfde onderwerp[^<]*<\/span><\/div>/g, '');
+  h = h.replace('Nog geen audits', 'Nog geen auditdossier').replace('Nog geen auditformulieren voor deze organisatie.', 'Vul het auditformulier in; daarmee start het auditdossier van deze organisatie.');
+  if (a && (a.mergedAudits || []).length) { const k = h.indexOf('<ol class="dlad">');
+    const m = `<div class="xs mu" style="margin:.25rem 0">Samengevoegd in dit dossier (één auditdossier per organisatie): ${a.mergedAudits.map(o => `${esc(o.id)} «${esc(trunc(o.title || '', 50))}» op ${fmtTs(o.mergedAt)}`).join('; ')}. Het oorspronkelijke formulier is bewaard; de verplaatsingen staan in de audit trail.</div>`;
+    if (k > 0) h = h.slice(0, k) + m + h.slice(k); }
+  return h; }; }
+
+/* ---------- rapport, audit trail, organisaties: geen keuze tussen audits ---------- */
+{ const r0 = VIEWS.report; if (r0) VIEWS.report = function () { let h = r0(); const a = oneAudit();
+  return h.replace(/<div class="fg"><label>Audit<\/label><select[^>]*data-rpt="audit"[\s\S]*?<\/select><\/div>/, a ? `<div class="fg"><label>Auditdossier</label><div class="sm" style="padding:.35rem 0"><b>${esc(a.id)}</b> – ${esc(trunc(a.title || '', 60))}</div></div>` : ''); }; }
+{ const t0 = trailView; trailView = function (...x) { const h = t0.apply(this, x); return h.replace(/<select data-trf="aud"[\s\S]*?<\/select>/, ''); }; }
+{ const rc = renderCompanies; renderCompanies = function () { rc(); const el = $('#companies'); if (!el) return;
+  el.innerHTML = el.innerHTML.replace(/<span><b>(\d+)<\/b> audits<\/span>/g, (m, n) => +n ? '<span><b>1</b> auditdossier</span>' : '<span>nog geen audit</span>'); }; }
+/* ---------- formulieren: het veld «Audit» is overbodig; het record hoort bij het ene auditdossier ---------- */
+{ const f0 = field; field = function (x, d) { const [k, , t, o = {}] = x;
+  if (k === 'auditId' && t === 's' && o.from === 'audits') { const a = oneAudit(), v = d && d[k];
+    if (a && (!v || v === a.id)) { const val = o.req || v ? a.id : '';
+      return `<div class="fg" data-f="auditId" data-t="s" hidden><select name="auditId" aria-label="Auditdossier"><option value="">— geen —</option><option value="${esc(a.id)}"${val ? ' selected' : ''}>${esc(a.id)}</option></select></div>`; } }
+  return f0.call(this, x, d); }; }
+/* rapport: het onderdeel «opvolging vorige audit (her-audit)» vervalt */
+{ const i = RPT_SECS.findIndex(s => s[0] === 'prevfu'); if (i >= 0) RPT_SECS.splice(i, 1);
+  Object.values(RPT_PRESETS).forEach(p => { if (p && Array.isArray(p.secs)) p.secs = p.secs.filter(k => k !== 'prevfu'); });
+  const p0 = RPT_R.prevfu; RPT_R.prevfu = function (x) { return x && x.a && x.a.prevAuditId && p0 ? p0(x) : ''; }; }
+{ const fs = ACT['form-save']; ACT['form-save'] = function (...x) { const a = oneAudit(); if (!S.formId && a) return toast(`Deze organisatie heeft al een auditdossier (${a.id}). Per organisatie is er één audit.`, 1); return fs.apply(this, x); }; }
+ACT['dos-go'] = function ({tab, cv}) { S.fAudit = 'ALL'; S.tab = tab; if (tab === 'controls') S.cview = cv || 'list'; render(); window.scrollTo(0, 0); };
+
+/* ---------- werklog (concept, zelf aanvullen) ---------- */
+{ const wl = () => { if (!DB || !Array.isArray(DB.devlog) || DB.devlog.some(l => /één auditdossier per organisatie/i.test(l.title || ''))) return;
+  const l = {id:nextId('devlog'), week:'Feedback docent 14-12 (concept)', title:'Update 7.8.0: één auditdossier per organisatie', goal:'Concept – zelf aanvullen: feedback docent verwerken; per organisatie één audit, zodat het dossier overzichtelijk is.',
+    done:'Keuzelijst met audits bovenaan vervangen door het nummer van het ene auditdossier.\nAuditformulier opent altijd het formulier van de organisatie; een tweede auditformulier en de her-audit zijn vervallen.\nScherm «Auditdossiers» heet weer «Auditdossier».\nRapport, audit trail en organisatieoverzicht tonen geen keuze tussen audits meer.\nBestaande dossiers met meer audits bij één organisatie eenmalig samengevoegd (met herstelpunt en audit trail).',
+    issues:'', checked:'Geautomatiseerde tests (npm test).', next:'', created:new Date().toISOString(), createdBy:'update 7.8.0'};
+  DB.devlog.push(l); persist(); };
+  try { wl(); } catch (e) { console.warn(e); } const l0 = load; load = function () { l0(); try { wl(); } catch (e) { console.warn(e); } }; }
 </script>
 </body>
 </html>
