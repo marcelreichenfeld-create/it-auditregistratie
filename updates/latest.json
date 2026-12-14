@@ -1,8 +1,8 @@
 {
- "version": "7.7.0",
+ "version": "7.7.1",
  "url": "index.html",
- "sha256": "25aecddf246e3fdc54ef051c09843ac3b3582584f44f20ffe447138765144ee0",
- "notes": "Controls & tests ISO-gebaseerd: richtlijnpunten uit ISO/IEC 27002 met «Concept invullen» (alleen lege velden), minder velden (alleen nog zichtbaar als ingevuld), kernvraag 1, 2 en 4 automatisch, opzet/bestaan/werking volgens het toetsingsniveau, tabel 11 bij de steekproef. Eenmalige overzetting met herstelpunt.",
+ "sha256": "e8a522e62f2dd805905b9d4251d7924cd1976665c577dfb6001ba3c19608e5de",
+ "notes": "ISO-term naast het oordeel (voldoet, afwijking, geen conclusie), naast de bekende woorden Effectief, Gedeeltelijk effectief en Niet effectief.",
  "minShell": "7.1.0",
- "date": "2026-12-14T12:02:55.004Z"
+ "date": "2026-12-14T12:07:14.156Z"
 }

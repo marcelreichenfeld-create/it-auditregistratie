@@ -8241,17 +8241,21 @@ kqLine = function (c) { const A = approval(c, DB), st = k => { const x = A.filte
 if (typeof HELP === 'object') HELP['control:s-kq'] = ['Kernvraag 1 (verifieerbaar), 2 (voldoende en representatief) en 4 (alles beantwoord) controleert de app in de goedkeuringstoets. Kernvraag 3 kan de app niet berekenen: komen verklaring, document en systeem met elkaar overeen?', 'ISO 19011:2018 §6.4.7 · NEN-praktijkgids ISO 19011 p. 147–148'];
 
 /* ---------- 4. eindoordeel noemt wat je hebt getoetst ---------- */
+/* ISO-term naast het oordeel (keuze van de student: woorden blijven, ISO-term ernaast) */
+const ISO_TERM = {'Effectief':'voldoet', 'Gedeeltelijk effectief':'afwijking', 'Niet effectief':'afwijking', 'Niet te beoordelen (informatiebeperking)':'geen conclusie (onvoldoende auditbewijs)'};
+const isoTerm = o => ISO_TERM[o] || '';
 const oordScope = c => { if (!['Effectief', 'Gedeeltelijk effectief', 'Niet effectief'].includes(c.oordeel)) return '';
   const nm = l => vocLbl('level', l).split(' ')[0].toLowerCase(), L = scopeLv(c);
   const tested = ['O', 'B', 'W'].filter(l => L.includes(l) && c[LEVEL_KEY[l]] && !String(c[LEVEL_KEY[l]]).startsWith('Niet getoetst'));
   const not = ['O', 'B', 'W'].filter(l => !tested.includes(l));
   return not.length && tested.length ? `${c.oordeel} in ${tested.map(nm).join(' en ')} (${not.map(nm).join(' en ')} niet getoetst)` : ''; };
 { const o0 = oordeelBlock; oordeelBlock = function (c, kv) { let h = o0(c, kv); const sc = oordScope(c);
-  h = h.replace('(op basis van opzet, bestaan en werking)', sc ? `<span class="xs">${esc(sc)}</span>` : '')
+  const it = isoTerm(c.oordeel);
+  h = h.replace('(op basis van opzet, bestaan en werking)', (sc ? `<span class="xs">${esc(sc)}</span>` : '') + (it ? ` <span class="xs mu" title="ISO/IEC 27001:2022 §10.2 en ISO 19011:2018 §6.4.8">· ISO: ${esc(it)}</span>` : ''))
     .replace('Kernvragen bij het verzamelde bewijs (vóór je oordeelt)', 'Kernvraag bij het verzamelde bewijs (vóór je oordeelt)')
     .replace(/Beantwoord eerst deze vier vragen\.[^<]*/, 'Vraag 1, 2 en 4 (verifieerbaar, voldoende, alles beantwoord) controleert de app in de goedkeuringstoets hieronder. Alleen deze vraag kan de app niet berekenen. Is het antwoord «Nee»? Kies dan «Aanvullend toetsen», of leg uit waarom het bewijs toch toereikend is voor een negatief oordeel.');
   return h; }; }
-{ const n0 = CALC.oordeelNext; CALC.oordeelNext = d => { const sc = oordScope(d); return (sc ? `<div class="note xs" style="margin:0 0 .4rem">In het werkpapier en het rapport: <b>${esc(sc)}</b>.</div>` : '') + n0(d); }; }
+{ const n0 = CALC.oordeelNext; CALC.oordeelNext = d => { const sc = oordScope(d), it = isoTerm(d.oordeel); return (sc ? `<div class="note xs" style="margin:0 0 .4rem">In het werkpapier en het rapport: <b>${esc(sc)}</b>.</div>` : '') + (it ? `<div class="xs mu" style="margin:0 0 .4rem">In ISO-termen: <b>${esc(it)}</b> (ISO/IEC 27001:2022 §10.2 · ISO 19011:2018 §6.4.8).</div>` : '') + n0(d); }; }
 
 /* ---------- 5. eerder melden wat ontbreekt; vier ogen bij een team van één; «niet akkoord» ---------- */
 { const k = CHECKS.find(x => x[0] === 'control' && typeof x[2] === 'string' && x[2].startsWith('Leg de bevinding vast bij dit oordeel')); if (k) { k[2] = 'Bij dit oordeel hoort een bevinding (Major of Minor). Leg die nu vast via «Bevinding»; zonder bevinding kan de review niet worden afgerond.'; k[3] = 'warn'; } }

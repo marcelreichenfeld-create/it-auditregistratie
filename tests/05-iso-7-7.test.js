@@ -86,3 +86,11 @@ test('steekproef: tabel 11 en integraal', async () => {
     assert.match(r[5], /Integraal/);
   } finally { await browser.close(); }
 });
+
+test('ISO-term naast het oordeel', async () => {
+  const { browser, page } = await openApp();
+  try {
+    const r = await page.evaluate(() => [isoTerm('Effectief'), isoTerm('Niet effectief'), isoTerm('Aanvullend toetsen'), oordeelBlock(DB.controls.find(c => c.oordeel === 'Niet effectief'), (l, v) => `${l}: ${v}`).includes('ISO: afwijking')]);
+    assert.deepStrictEqual(r, ['voldoet', 'afwijking', '', true]);
+  } finally { await browser.close(); }
+});
